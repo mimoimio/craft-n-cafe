@@ -80,19 +80,19 @@ local function story(frame: Frame)
 		Cups = {},
 	})
 
-	local conn = Remotes.SubmitReport.OnServerEvent:Connect(function(...)
-		for i, d in { ... } do
+	Remotes.SubmitReport.OnServerInvoke = function(...)
+		for _, d in { ... } do
 			print(d)
 		end
-		-- warn("reported")
-	end)
+		return true, "Report submitted."
+	end
 
 	local root = ReactRoblox.createRoot(frame)
 	root:render(e(StoryApp))
 	ViewportController.initialize()
 
 	return function()
-		conn:Disconnect()
+		Remotes.SubmitReport.OnServerInvoke = nil
 		root:unmount()
 		ViewportController.cleanup()
 		GlobalState:resetState()

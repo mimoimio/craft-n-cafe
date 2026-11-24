@@ -1,6 +1,5 @@
 -- PlayerDataService.luau
 local DATASTORENAME = "PLAYERS"
-local DRINKS_MIXED_DATASTORE = "DRINKS_MIXED_DATASTORE"
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -19,35 +18,7 @@ local PlaytestConfig = require(ReplicatedStorage.Shared.Configs.PlaytestConfig)
 type PlayerData = Types.PlayerData
 type Profile = ProfileStoreModule.Profile<PlayerData> -- Typed Profile object
 -- Helper to quickly generate our 32 shelves without cluttering the file!
-local function generateEmptyShelves()
-	local shelves = {}
-	for shelfIndex = 1, 32 do
-		local slots = {}
-		for slotIndex = 1, 20 do
-			slots["Slot" .. tostring(slotIndex)] = "none"
-		end
-		shelves["Shelf" .. tostring(shelfIndex)] = {
-			ShelfId = "basicshelf",
-			Slots = slots,
-		}
-	end
-	return shelves
-end
 
-local function generateTables()
-	local tables = {}
-	for shelfIndex = 1, 6 do
-		local slots = {}
-		for slotIndex = 1, 4 do
-			slots["Slot" .. tostring(slotIndex)] = "none"
-		end
-		tables["Table" .. tostring(shelfIndex)] = {
-			TableId = "woodentable",
-			Slots = slots,
-		}
-	end
-	return tables
-end
 local firstPlot = PlotConfig.FirstPlot
 local PROFILE_TEMPLATE: PlayerData = {
 	Stats = {
@@ -168,42 +139,6 @@ PlayerDataService.ProfileCreated = ProfileCreated
 local ProfileSessionEnded = Signal.new()
 PlayerDataService.ProfileSessionEnded = ProfileSessionEnded
 
--- local ensureDrinkExist = function(data: PlayerData)
--- 	local CoffeeModule = require(game.ReplicatedStorage.Shared.CoffeeModule)
--- 	local newDrinks = {}
--- 	for i, drink in data.Drinks do
--- 		if not CoffeeModule.Config[drink.drinkId] then
--- 			warn(`drink {drink.drinkId} removed`)
--- 			continue
--- 		end
--- 		table.insert(newDrinks, drink)
--- 	end
--- 	data.Drinks = newDrinks
-
--- 	local newShelves = {}
--- 	for i, shelf in data.Shelves do
--- 		local newSlot = {}
--- 		for slotName, slot in shelf.Slots do
--- 			if slot == "none" then
--- 				newSlot[slotName] = "none"
--- 				continue
--- 			end
--- 			if type(slot) ~= "table" then
--- 				newSlot[slotName] = "none"
--- 				continue
--- 			end
--- 			if not CoffeeModule.Config[slot.drinkId] then
--- 				warn(`shelf {slot.drinkId} removed`)
--- 				newSlot[slotName] = "none"
--- 				continue
--- 			end
--- 			newSlot[slotName] = slot
--- 		end
--- 		newShelves[i] =
--- 	end
--- 	data.Shelves = newShelves
--- end
-
 -- Function to handle when a player joins the game
 local function OnPlayerAdded(player: Player)
 	local profileKey = tostring(player.UserId)
@@ -289,7 +224,7 @@ local broadcaster = Reflex.createBroadcaster({
 		GlobalState = GlobalState,
 	},
 	beforeHydrate = function(
-		player --[[,state]]
+		player: Player --[[,state]]
 	) -- somehow state here is an empty table
 		local state = GlobalState:getState()
 		local playerId = tostring(player.UserId)
@@ -300,14 +235,17 @@ local broadcaster = Reflex.createBroadcaster({
 				filteredState[sliceName] = {
 					[playerId] = slice[playerId],
 				}
+				-- else -- adding these causes the game to break
+				-- 	slice[playerId] = {} -- adding these causes the game to break
 			end
 		end
 
+		warn(`beforeHydrate ran for {player.Name} ({player.UserId}), filteredState:`, filteredState, `state`, state)
 		return filteredState
 		-- return state
 	end,
 	--[[
-	TODO: TEST REHYDRATION IN RUNNING MODE IF THIS WORKS. IF DOESNT THEN NOT NEED FIX
+	TODO: TEST REHYDRATION IN RUNNING MODE IF THIS WORKS REHYDRATING ONLY OWN PLAYER. FAILED IF REHYDRATE WITH OTHER PLAYERS AS WELL. IF FAILED THEN NOT NEED FIX. CHECK src\client\init.client.luau FOR CLIENT SIDE
 	]]
 	dispatch = function(player, actions)
 		local playerId = tostring(player.UserId)

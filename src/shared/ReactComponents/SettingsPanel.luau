@@ -149,12 +149,15 @@ local function SettingsPanel(props: {
 		Size = mobile and UDim2.fromScale(0.96, 0.92) or UDim2.fromScale(0.9, 0.88),
 		Spacing = UDim.new(0, 8),
 		Padding = { All = UDim.new(0, 12) },
-		BackgroundImage = "rbxassetid://136108798032529",
+		BackgroundImage = "rbxassetid://99700456312840",
+		SliceCenter = Rect.new(8, 8, 92, 92),
+		ScaleType = Enum.ScaleType.Slice,
+		-- SliceCenter = Rect.new(200, 200, 209, 209),
+		-- BackgroundImage = "rbxassetid://136108798032529",
+		-- SliceCenter = Rect.new(140, 150, 142, 152),
 
 		-- BackgroundImage = "rbxassetid://93437537630442",
 		-- BackgroundImage = "rbxassetid://120520009441669",
-		ScaleType = Enum.ScaleType.Slice,
-		-- SliceCenter = Rect.new(200, 200, 209, 209),
 		BackgroundImageColor3 = Color3.fromRGB(180, 170, 160),
 		OpenPosition = UDim2.fromScale(0.5, 0.5),
 		HiddenPosition = UDim2.fromScale(0.5, 1.5),
@@ -163,7 +166,6 @@ local function SettingsPanel(props: {
 		OnClose = function()
 			UIState.toggle("none")
 		end,
-		SliceCenter = Rect.new(140, 150, 142, 152),
 		MaxSize = Vector2.new(mobile and 320 or 600, 600),
 	}, {
 		DefaultScrollFrame = e(DefaultScrollFrame, {
@@ -188,40 +190,25 @@ local function SettingsPanel(props: {
 					HoverScale = true,
 					ScaleType = Enum.ScaleType.Slice,
 					SliceCenter = Rect.new(50, 50, 54, 57),
-					LayoutOrder = 3,
 					Rounded = false,
+					LayoutOrder = 3,
+					[React.Event.Activated] = function()
+						Remotes.ToggleCafeOpen:FireServer()
+					end,
 				}, {
 					e(SmallText, {
 						Text = stats
 								and stats.CafeOpen
 								and `Your Cafe is Open!\n<font size="12">Click to close cafe</font>`
 							or `Your Cafe is Closed!\n<font size="12">Click to open cafe</font>`,
-						[React.Event.Activated] = function()
-							Remotes.ToggleCafeOpen:FireServer()
-						end,
 						RichText = true,
 						MinTextSize = 14,
 					}),
 				}),
 
-				-- GroupReward = e(SmallButton, {
-				-- 	Text = stats and stats.GroupRewardClaimed and "Group Reward Claimed"
-				-- 		or `Join Group (+{GroupRewardConfig.Cash} Cash)`,
-				-- 	MinTextSize = 14,
-				-- 	BackgroundColor3 = stats and stats.GroupRewardClaimed and Color3.fromRGB(70, 70, 80)
-				-- 		or Color3.fromRGB(70, 105, 180),
-				-- 	[React.Event.Activated] = requestGroupReward,
-				-- }),
-
-				-- Feedback = e(SmallButton, {
-				-- 	Text = "Send Feedback",
-				-- 	MinTextSize = 14,
-				-- 	BackgroundColor3 = Color3.fromRGB(95, 75, 140),
-				-- 	[React.Event.Activated] = requestFeedback,
-				-- }),
-
 				-- Music Slider
 				MusicSlider = stats and stats.MusicVolume ~= nil and e(Slider, {
+					LayoutOrder = 2,
 					Label = "Music Volume",
 					Value = stats.MusicVolume,
 					OnDrag = function(newValue)
@@ -235,6 +222,7 @@ local function SettingsPanel(props: {
 
 				-- SFX Slider
 				SfxSlider = stats and stats.SfxVolume ~= nil and e(Slider, {
+					LayoutOrder = 3,
 					Label = "SFX Volume",
 					Value = stats.SfxVolume,
 					OnDrag = function(newValue)
@@ -244,6 +232,40 @@ local function SettingsPanel(props: {
 						SoundController.setVolume(newValue)
 						Remotes.SetSfxVolume:FireServer(newValue)
 					end,
+				}),
+				e(VStack, {
+					Size = UDim2.new(0, 0, 0, 0),
+					AutomaticSize = Enum.AutomaticSize.XY,
+					LayoutOrder = 50,
+					Padding = { All = UDim.new(0, 24) },
+					Spacing = UDim.new(0, 24),
+				}, {
+					e(SmallText, {
+						TextWrapped = true,
+						Text = "Have any feedbacks, suggestions, or anything to say? Feel free to",
+						TextXAlignment = "Center",
+					}),
+					Feedback = e(SmallButton, {
+						LayoutOrder = 2,
+						Image = "rbxassetid://128846321008253",
+						HoverScale = true,
+						ScaleType = Enum.ScaleType.Slice,
+						SliceCenter = Rect.new(50, 50, 54, 57),
+						Text = "Send Feedback",
+						MinTextSize = 14,
+						BackgroundTransparency = 1,
+						ImageColor3 = Color3.new(0, 1, 0),
+						[React.Event.Activated] = requestFeedback,
+						Rounded = false,
+					}, {
+						e(SmallText, {
+							TextWrapped = true,
+							Size = UDim2.new(1, 0, 1, 0),
+							Text = "Send Feedback",
+							TextXAlignment = "Center",
+							TextYAlignment = "Center",
+						}),
+					}),
 				}),
 			}),
 		}),

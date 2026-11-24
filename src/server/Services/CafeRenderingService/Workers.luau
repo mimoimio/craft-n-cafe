@@ -1,8 +1,4 @@
 -- ServerScriptService/Server/Services/CafeRenderingService/Workers.luau
---[[
-TODO: Can noise be added? like so if workers on the same spot they would still be noticable. And target points too, when walking so more natural?
-
-]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")

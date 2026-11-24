@@ -1,6 +1,6 @@
 -- Shared/ReactComponents/StationPrompts.luau
 --[[
-TODO: Add indicator on active one, a pointer on top, instead of just highlight
+TODO:make the arrow bounce/waves
 ]]
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -626,17 +626,23 @@ local function StationPromptNode(props: { Model: Model, stationId: string })
 				Anchored = true,
 			}, {
 				e("BillboardGui", {
-					-- Adornee = props.Model
-					-- 		and props.Model.Parent
-					-- 		and (props.Model.PrimaryPart or props.Model:FindFirstChildWhichIsA("BasePart"))
-					-- 	or nil,
 					Adornee = part,
-					Size = UDim2.fromOffset(200, 40),
+					Size = UDim2.fromOffset(200, 100),
 					ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0), -- Floats safely above the customer model
 					AlwaysOnTop = true,
 				}, {
-					e("Frame", {
-						Size = UDim2.new(1, 0, 1, 0),
+					Arrow = e("ImageLabel", {
+						Image = "rbxassetid://137607448495869",
+						Size = UDim2.fromOffset(98, 54),
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = UDim2.new(0.5, 0, 0.5, -40),
+						BackgroundTransparency = 1,
+						ZIndex = 2,
+					}),
+					Frame = e("Frame", {
+						Size = UDim2.new(1, 0, 0, 40),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, 0.5, 0),
 						BackgroundTransparency = 0.6,
 					}, {
 						e("UICorner", { CornerRadius = UDim.new(0, 8) }),

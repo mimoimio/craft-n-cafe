@@ -37,6 +37,7 @@ AssetManifest.Images = {
 	"rbxassetid://74072152836235", -- RedDot
 	"rbxassetid://144082822", -- CustomerPrompts
 	"rbxassetid://82823552269615", -- CustomersOrder
+	"rbxassetid://137607448495869", -- StationPrompts active pointer
 
 	-- World / beams / placement
 	"rbxassetid://2600521419", -- Placement grid texture (PlacementVisualizer, PlacementHandler)

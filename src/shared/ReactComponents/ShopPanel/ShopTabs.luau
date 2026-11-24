@@ -9,6 +9,7 @@ local SmallButton = require(Primitives.SmallButton)
 local SmallText = require(Primitives.SmallText)
 local Toasts = require(script.Parent.Parent.Parent.ReactComponents.Toasts)
 local ShopTabConfig = require(script.Parent.ShopTabConfig)
+local RedDot = require(script.Parent.Parent.RedDot).RedDot
 
 local useBreakpoint = require(ReplicatedStorage.Shared.Hooks.useBreakpoint)
 local e = React.createElement
@@ -19,6 +20,7 @@ local function ShopTabs(props: {
 	tab: string,
 	LayoutOrder: number?,
 	level: number,
+	redDots: { [string]: boolean }?,
 })
 	local toast = Toasts.useToast()
 	local xs, sm, md = useBreakpoint()
@@ -78,6 +80,10 @@ local function ShopTabs(props: {
 					TextStrokeTransparency = props.tab == tab.id and 0 or 0.6,
 				}),
 			}),
+			Dot = props.redDots and props.redDots[tab.id] and e(RedDot, {
+				Position = UDim2.new(1, -2, 0, 2),
+				SizeNum = 30,
+			}) or nil,
 		})
 	end
 

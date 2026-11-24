@@ -1,15 +1,4 @@
 -- Shared/Controllers/PlacementController.luau
---[[
-TODO: There's this thing with walls, 
-where a wall is 2x0 grid, and when cursor moved,
-it snapped when cursor changed grid, my expected
-behavior is like this.
-cursor 0,0, the ghost is placed starting at -1,0,
-but right now it is placed at 0,0
-
-like, I want it ghost on the middle/exactly on the cursor, instead of starting at the cursor
-
-]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -24,8 +13,20 @@ local Grid = require(script.Parent.Parent.Grid)
 local InputAdapter = require(ReplicatedStorage.Shared.Controllers.InputAdapter)
 local PlacementVisualizer = require(script.Parent.Parent.PlacementVisualizer)
 local PaintUtil = require(ReplicatedStorage.Shared.Utils.PaintUtil)
+local PlacementConfig = require(script.Parent.Parent.Configs.PlacementConfig)
 
 local self = {}
+
+local function countPlacedItems(plotState): number
+	local count = 0
+	for _ in pairs(plotState.placedItems or {}) do
+		count += 1
+	end
+	for _ in pairs(plotState.spatialItems or {}) do
+		count += 1
+	end
+	return count
+end
 
 function self.new(plotPart: Part, itemPrefabsFolder: Folder)
 	self.plot = plotPart
@@ -40,6 +41,7 @@ function self.new(plotPart: Part, itemPrefabsFolder: Folder)
 
 	self.primaryColor = nil
 	self.secondaryColor = nil
+	self.errorHandler = nil
 
 	self.hoveredUuid = nil
 	local newHighlight
@@ -57,6 +59,20 @@ function self.new(plotPart: Part, itemPrefabsFolder: Folder)
 
 	self.initialized = true
 	return self
+end
+
+function self:setErrorHandler(handler: ((string) -> ())?)
+	self.errorHandler = handler
+end
+
+function self:isAtPlacementLimit(plotState): boolean
+	return plotState ~= nil and countPlacedItems(plotState) >= PlacementConfig.MaxPlacedItems
+end
+
+function self:notifyError(message: string)
+	if self.errorHandler then
+		self.errorHandler(message)
+	end
 end
 
 function self:setDeleteMode(isActive: boolean)
@@ -203,6 +219,10 @@ function self:update(cursorWorldPos: Vector3)
 	local _, itemSize = Grid.getModelBounds(prefab)
 	local plotCFrame, plotSize = self.plot.CFrame, self.plot.Size
 
+	local playerId = Players.LocalPlayer and tostring(Players.LocalPlayer.UserId) or "MockUser"
+	local state = GlobalState:getState()
+	local plotState = state.Plot and state.Plot[playerId]
+
 	local resolvedItemType = "Solid"
 	local finalRotation = self.rotation
 	local rawGridX, rawGridZ
@@ -245,14 +265,16 @@ function self:update(cursorWorldPos: Vector3)
 			isFree = false
 		end
 	else
+		local width, length = Grid.getFootprint(itemSize, finalRotation)
+
 		if itemTypeAttr == "Wall" then
-			resolvedItemType, rawGridX, rawGridZ = Grid.worldToEdge(cursorWorldPos, plotCFrame, finalRotation)
+			resolvedItemType, rawGridX, rawGridZ =
+				Grid.worldToEdge(cursorWorldPos, plotCFrame, finalRotation, width, length)
 		else
 			resolvedItemType = itemTypeAttr
 			rawGridX, rawGridZ = Grid.worldToSolid(cursorWorldPos, plotCFrame, itemSize, finalRotation)
 		end
 
-		local width, length = Grid.getFootprint(itemSize, finalRotation)
 		local rawX, rawZ = Grid.getFootprint(itemSize, 0)
 
 		local dummyY = itemSize.Y
@@ -267,14 +289,15 @@ function self:update(cursorWorldPos: Vector3)
 
 		local gridX, gridZ = Grid.clampToGrid(resolvedItemType, rawGridX, rawGridZ, width, length, plotSize)
 
-		local playerId = Players.LocalPlayer and tostring(Players.LocalPlayer.UserId) or "MockUser"
-		local state = GlobalState:getState()
-		local plotState = state.Plot and state.Plot[playerId]
-
 		isFree = Grid.isAreaFree(plotState, resolvedItemType, gridX, gridZ, width, length)
 
 		targetCFrame = Grid.gridToWorld(mathItemType, gridX, gridZ, plotCFrame, plotSize, snappedSize, finalRotation)
 	end
+
+	if self:isAtPlacementLimit(plotState) then
+		isFree = false
+	end
+
 	self.visualizer:updateGhost(targetCFrame, isFree)
 end
 
@@ -293,6 +316,13 @@ function self:placeItem(cursorWorldPos: Vector3)
 	local playerId = Players.LocalPlayer and tostring(Players.LocalPlayer.UserId) or "MockUser"
 	local state = GlobalState:getState()
 	local plotState = state.Plot and state.Plot[playerId]
+
+	if self:isAtPlacementLimit(plotState) then
+		self:notifyError(
+			`Placement limit reached ({PlacementConfig.MaxPlacedItems} items). Delete something to make room.`
+		)
+		return false
+	end
 
 	if placementType == "Free" then
 		local ignoreList = self.visualizer and self.visualizer.ghostModel and { self.visualizer.ghostModel } or {}
@@ -339,14 +369,16 @@ function self:placeItem(cursorWorldPos: Vector3)
 		local finalRotation = self.rotation
 		local rawGridX, rawGridZ
 
+		local width, length = Grid.getFootprint(itemSize, finalRotation)
+
 		if itemTypeAttr == "Wall" then
-			resolvedItemType, rawGridX, rawGridZ = Grid.worldToEdge(cursorWorldPos, plotCFrame, finalRotation)
+			resolvedItemType, rawGridX, rawGridZ =
+				Grid.worldToEdge(cursorWorldPos, plotCFrame, finalRotation, width, length)
 		else
 			resolvedItemType = itemTypeAttr
 			rawGridX, rawGridZ = Grid.worldToSolid(cursorWorldPos, plotCFrame, itemSize, finalRotation)
 		end
 
-		local width, length = Grid.getFootprint(itemSize, finalRotation)
 		local gridX, gridZ = Grid.clampToGrid(resolvedItemType, rawGridX, rawGridZ, width, length, plotSize)
 
 		if Grid.isAreaFree(plotState, resolvedItemType, gridX, gridZ, width, length) then

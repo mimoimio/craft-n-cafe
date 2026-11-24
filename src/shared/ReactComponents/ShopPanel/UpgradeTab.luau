@@ -12,68 +12,12 @@ local VStack = require(Primitives.VStack)
 local HStack = require(Primitives.HStack)
 local SmallButton = require(Primitives.SmallButton)
 local SmallText = require(Primitives.SmallText)
-local useBreakpoint = require(ReplicatedStorage.Shared.Hooks.useBreakpoint)
 
 local e = React.createElement
-local useState = React.useState
 
-local SUB_TABS = {
-	{ id = "cash", label = "Cash" },
-	{ id = "ingredients", label = "Ingredients" },
-	{ id = "expansion", label = "Expansion" },
-}
-
-local function UpgradeTab(props: { plotState: any, playerStats: any })
-	local subTab, setSubTab = useState("ingredients")
+local function UpgradeTab(props: { plotState: any, playerStats: any, amount: { [string]: number }?, subTab: string })
 	local children = {}
-	local xs, sm, md = useBreakpoint()
-	local mobile = xs or sm or md
-
-	local subTabButtons = {}
-	for idx, tab in ipairs(SUB_TABS) do
-		local isActive = subTab == tab.id
-		subTabButtons[tab.id] = e(SmallButton, {
-			LayoutOrder = idx,
-			Size = UDim2.new(0, 0, 0, 32),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundTransparency = 1,
-			Image = "rbxassetid://128846321008253",
-			ImageColor3 = not isActive and Color3.new(0.4, 0.4, 0.6) or nil,
-			ScaleType = Enum.ScaleType.Slice,
-			SliceCenter = Rect.new(50, 50, 54, 57),
-			Rounded = false,
-			HoverScale = true,
-			Padding = {
-				Right = UDim.new(0, 8),
-				Left = UDim.new(0, 8),
-				All = UDim.new(0, 0),
-			},
-			[React.Event.Activated] = function()
-				setSubTab(tab.id)
-			end,
-		}, {
-			e(SmallText, {
-				Text = tab.label,
-				Size = UDim2.new(1, 0, 1, 0),
-				TextSize = props.mobile and (isActive and 15 or 11) or (isActive and 17 or 13),
-				TextXAlignment = Enum.TextXAlignment.Center,
-				TextYAlignment = Enum.TextYAlignment.Center,
-				TextTransparency = isActive and 0 or 0.4,
-				Thickness = isActive and 3 or nil,
-			}),
-		})
-	end
-
-	children.SubTabs = e(HStack, {
-		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, mobile and 28 or 40),
-		AutomaticSize = Enum.AutomaticSize.None,
-		-- AutomaticSize = Enum.AutomaticSize.XY,
-		Spacing = UDim.new(0, 6),
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		VerticalFlex = Enum.UIFlexAlignment.None,
-		Padding = { All = UDim.new(0, 0) },
-	}, subTabButtons)
+	local subTab = props.subTab
 
 	if subTab == "expansion" then
 		local currentSize = props.plotState.plotSize or 32
@@ -109,8 +53,12 @@ local function UpgradeTab(props: { plotState: any, playerStats: any })
 						Remotes.ExpandPlot:FireServer()
 					end
 				end,
+				Image = canAfford and "rbxassetid://128846321008253" or "rbxassetid://91750414973277",
+				ScaleType = Enum.ScaleType.Slice,
+				SliceCenter = Rect.new(50, 50, 54, 57),
+				Rounded = false,
+				HoverScale = true,
 			}, {
-				e("UIStroke", { Thickness = 2, Color = Color3.new(1, 0.8, 0) }),
 				e(SmallText, {
 					Text = ` <b>Expand Cafe to {nextTier.Size}x{nextTier.Size}</b> \n<font size="13">{statusText}</font>`,
 					RichText = true,
@@ -155,8 +103,13 @@ local function UpgradeTab(props: { plotState: any, playerStats: any })
 					end
 				end
 
+				local stationId = upg.IngredientId and (upg.IngredientId .. "_station") or nil
+				local stationConfig = stationId and PlaceablesModule.GetConfig(stationId) or nil
+				local ownsStation = not stationId or ((props.amount and props.amount[stationId] or 0) > 0)
+
 				local levelMet = props.playerStats.Level >= reqLevel
 				local canAfford = props.playerStats.Cash >= cost
+				local canBuy = levelMet and ownsStation and canAfford and not isMaxed
 
 				local bgColor = Color3.new(0.2, 0.65, 0.3)
 				local actionLabel = `${cost}`
@@ -168,6 +121,10 @@ local function UpgradeTab(props: { plotState: any, playerStats: any })
 				elseif not levelMet then
 					bgColor = Color3.new(0.4, 0.4, 0.4)
 					actionLabel = `Unlocks Lvl {reqLevel}`
+				elseif not ownsStation then
+					bgColor = Color3.new(0.4, 0.4, 0.4)
+					local stationName = stationConfig and stationConfig.DisplayName or stationId or "station"
+					actionLabel = `Buy {stationName} first`
 				elseif not canAfford then
 					bgColor = Color3.new(0.65, 0.25, 0.25)
 					actionLabel = `${cost}`
@@ -200,16 +157,14 @@ local function UpgradeTab(props: { plotState: any, playerStats: any })
 							BackgroundTransparency = 1,
 							Rounded = false,
 							LayoutOrder = idx,
-							Image = (isMaxed or not canAfford or not levelMet) and "rbxassetid://91750414973277"
+							Image = (isMaxed or not canAfford or not levelMet or not ownsStation)
+									and "rbxassetid://91750414973277"
 								or "rbxassetid://128846321008253",
 							HoverScale = true,
 							ScaleType = Enum.ScaleType.Slice,
 							SliceCenter = Rect.new(50, 50, 54, 57),
 							[React.Event.Activated] = function()
-								if isMaxed or not levelMet then
-									return
-								end
-								if canAfford and Remotes.BuyUpgrade then
+								if canBuy and Remotes.BuyUpgrade then
 									Remotes.BuyUpgrade:FireServer({ upgradeId = upg.Id })
 								end
 							end,
@@ -227,6 +182,7 @@ local function UpgradeTab(props: { plotState: any, playerStats: any })
 								e(SmallText, {
 									Text = `{actionLabel}`,
 									RichText = true,
+									TextWrapped = true,
 									Size = UDim2.new(0, 0, 0, 0),
 									Position = UDim2.new(0.5, 0, 0.5, 0),
 									AnchorPoint = Vector2.new(0.5, 0.5),

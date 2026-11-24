@@ -1,5 +1,7 @@
 local Signal = require(game.ReplicatedStorage.Packages.Signal)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local self = {}
 
 local sunsetBindableEvent = Instance.new("BindableEvent")
@@ -61,15 +63,7 @@ function self.TimeIncrement()
 		Sunrise()
 		self.IsMorning = true
 		if game.Lighting.ClockTime <= 8 then
-			local sound = Instance.new("Sound", workspace)
-			sound.SoundId = "rbxassetid://4096049827"
-			if not sound.IsLoaded then
-				sound.Loaded:Wait()
-			end
-			sound:Play()
-			task.delay(sound.TimeLength, function()
-				sound:Destroy()
-			end)
+			Remotes.SunriseBell:FireAllClients()
 		end
 	elseif ((game.Lighting.ClockTime >= 17) or (game.Lighting.ClockTime < morningTime)) and self.IsMorning then
 		self.IsMorning = false

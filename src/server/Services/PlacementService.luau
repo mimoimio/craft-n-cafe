@@ -1,11 +1,4 @@
 -- ServerScriptService/Server/Services/PlacementService.luau
---[[
-TODO:
-	limit the building parts maybe? too much maybe dangerous. Limit to 500.
-	maybe needs to include in a config or existing shared module cuz client's placementcontroller
-	also needs to know. So have feedback when limit reached
-
-]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -14,9 +7,21 @@ local Grid = require(ReplicatedStorage.Shared.Grid)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Models = ReplicatedStorage.Shared.Models
 local PaintConfig = require(ReplicatedStorage.Shared.Configs.PaintConfig)
+local PlacementConfig = require(ReplicatedStorage.Shared.Configs.PlacementConfig)
 local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
 
 local PlacementService = {}
+
+local function countPlacedItems(plotState): number
+	local count = 0
+	for _ in pairs(plotState.placedItems or {}) do
+		count += 1
+	end
+	for _ in pairs(plotState.spatialItems or {}) do
+		count += 1
+	end
+	return count
+end
 
 local function canUsePaint(playersStats, primaryColor: string?, secondaryColor: string?): boolean
 	local premiumPaintOwned = playersStats
@@ -53,6 +58,11 @@ function PlacementService.PlaceItem(player: Player, payload: Types.PlaceItemRemo
 
 	if not canUsePaint(playerStats, payload.primaryColor, payload.secondaryColor) then
 		warn(`Exploit prevented: Player {playerId} attempted to use a locked paint color.`)
+		return
+	end
+
+	if countPlacedItems(plotState) >= PlacementConfig.MaxPlacedItems then
+		warn(`Placement failed: Player {playerId} reached the {PlacementConfig.MaxPlacedItems} item limit.`)
 		return
 	end
 

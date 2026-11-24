@@ -7,11 +7,14 @@ local useEffect = React.useEffect
 local UIState = require(ReplicatedStorage.Shared.producers.UIState)
 
 local player = Players.LocalPlayer
-local playerId = tostring(player.UserId)
+local playerId = player and tostring(player.UserId) or nil
 
 local MailboxListener = function(props: {})
 	useEffect(function()
-		-- Listen globally to ALL ProximityPrompts
+		if not player or not playerId then
+			return
+		end
+
 		local conn = ProximityPromptService.PromptTriggered:Connect(function(prompt, triggeredBy)
 			if triggeredBy ~= player then
 				return

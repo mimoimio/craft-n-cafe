@@ -324,6 +324,10 @@ local function Main(props)
 	return e(React.Fragment, {}, {
 		CafeBaseLoader = e(CafeBase),
 
+		Mailbox = e(require(script.Parent.Mailbox)),
+
+		Report = e(require(script.Parent.ReportPanel)),
+
 		MenuPhase = (playerPhase == "mainMenu") and e(MainMenu) or nil,
 
 		PlayPhase = (playerPhase == "playing") and e(PlayPhase) or nil,

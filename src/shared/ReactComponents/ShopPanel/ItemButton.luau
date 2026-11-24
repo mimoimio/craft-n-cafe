@@ -36,6 +36,7 @@ local function ItemButton(props: {
 	config: Types.PlaceableConfig,
 	mobile: boolean,
 	cleared: boolean,
+	LayoutOrder: number?,
 	selectingCategory: React.ReactBinding<boolean>?,
 	Visible: boolean?,
 	OnMount: ((GuiObject) -> ())?,
@@ -80,7 +81,7 @@ local function ItemButton(props: {
 		AutomaticSize = Enum.AutomaticSize.None,
 		[React.Event.Activated] = props[React.Event.Activated],
 		-- BackgroundColor3 = isSelected and Color3.new(0.2, 0.6, 0.2) or nil,
-		LayoutOrder = props.config.UnlockLevel,
+		LayoutOrder = props.LayoutOrder,
 		Padding = { All = UDim.new() },
 		-- Image = "rbxassetid://76169596898587",
 

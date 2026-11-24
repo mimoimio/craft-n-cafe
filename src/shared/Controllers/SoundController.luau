@@ -9,6 +9,10 @@ local SoundController = {}
 local POOL_SIZE = 10 -- Pre-create 10 instances of each sound
 local soundPools = {} -- {SoundName = {available = {Sound}, inUse = {Sound}, source = Sound}}
 
+local FALLBACK_ASSET_IDS = {
+	clock_bell = "rbxassetid://4096049827",
+}
+
 -- Volume state
 local _sfxVolume = 0.7 -- 0..1
 local _listeners: { (state: any) -> () } = {}
@@ -53,6 +57,15 @@ end
 -- Initialize a sound pool for a specific sound
 local function initializeSoundPool(soundName: string, poolSize: number)
 	local sourceSound = game.ReplicatedStorage.Shared.SFX:FindFirstChild(soundName)
+	if not sourceSound or (sourceSound:IsA("Sound") and sourceSound.SoundId == "") then
+		local fallbackAssetId = FALLBACK_ASSET_IDS[soundName]
+		if fallbackAssetId then
+			sourceSound = Instance.new("Sound")
+			sourceSound.Name = soundName
+			sourceSound.SoundId = fallbackAssetId
+			sourceSound.Volume = 1
+		end
+	end
 	if not sourceSound then
 		warn("NOT SOUND", soundName)
 		return
@@ -166,6 +179,7 @@ function SoundController.initialize()
 		initializeSoundPool("Cranking Sound (Wrench)", POOL_SIZE)
 		initializeSoundPool("bottle_pop_2", POOL_SIZE)
 		initializeSoundPool("powerUp7", POOL_SIZE)
+		initializeSoundPool("clock_bell", 1)
 	end)
 
 	local player = game:GetService("Players").LocalPlayer

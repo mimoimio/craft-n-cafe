@@ -167,7 +167,7 @@ local function ShopTutorial()
 		if panel ~= "shop" then
 			stepText = "You Unlocked Building! Let's buy an Ice Station."
 			circleTarget2D = targets["ShopButton"]
-		elseif not itemTarget then
+		elseif not (itemTarget and itemTarget.Parent) then
 			if subTabTarget then
 				stepText = "Open the Stations tab in the catalog."
 				circleTarget2D = subTabTarget

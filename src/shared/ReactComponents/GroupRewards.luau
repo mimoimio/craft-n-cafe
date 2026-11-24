@@ -58,21 +58,6 @@ local function GroupRewards(props: {
 		return unsub
 	end, {})
 
-	local prevCafeOpenRef = useRef(nil)
-	useEffect(function()
-		if not (stats ~= nil and stats.CafeOpen ~= nil) then
-			return
-		end
-		if prevCafeOpenRef.current == nil then
-			prevCafeOpenRef.current = stats.CafeOpen
-			return
-		end
-		if prevCafeOpenRef.current ~= stats.CafeOpen then
-			toast.open(prevCafeOpenRef.current and "Cafe Closed!" or "Cafe Opened!")
-			prevCafeOpenRef.current = stats.CafeOpen
-		end
-	end, { stats and stats.CafeOpen })
-
 	local function requestGroupReward()
 		if stats and stats.GroupRewardClaimed then
 			toast.open("Group reward already claimed.", 3)
@@ -162,11 +147,15 @@ local function GroupRewards(props: {
 		Size = mobile and UDim2.fromScale(0.96, 0.92) or UDim2.fromScale(0.9, 0.88),
 		Spacing = UDim.new(0, 8),
 		Padding = { All = UDim.new(0, 12) },
-		BackgroundImage = "rbxassetid://136108798032529",
+		ScaleType = Enum.ScaleType.Slice,
+
+		BackgroundImage = "rbxassetid://99700456312840",
+		SliceCenter = Rect.new(8, 8, 92, 92),
+		-- BackgroundImage = "rbxassetid://136108798032529",
+		-- SliceCenter = Rect.new(140, 150, 142, 152),
+
 		-- BackgroundImage = "rbxassetid://120520009441669",
 
-		ScaleType = Enum.ScaleType.Slice,
-		SliceCenter = Rect.new(140, 150, 142, 152),
 		BackgroundImageColor3 = Color3.fromRGB(180, 170, 160),
 		OpenPosition = UDim2.fromScale(0.5, 0.5),
 		HiddenPosition = UDim2.fromScale(0.5, 1.5),

@@ -126,6 +126,7 @@ end
 return {
 	dispatch = CreateRemote("dispatch"),
 	start = CreateRemote("start"),
+	SunriseBell = CreateRemote("SunriseBell"),
 
 	MixDrink = CreateRemote("MixDrink"),
 	PickUpDrink = CreateRemote("PickUpDrink"),
@@ -161,7 +162,7 @@ return {
 	BuyItem = CreateRemote("BuyItem"),
 	ExpandPlot = CreateRemote("ExpandPlot"),
 	Play = CreateRemote("Play"),
-	SubmitReport = CreateRemote("SubmitReport"),
+	SubmitReport = CreateRemoteFunction("SubmitReport"),
 	HireWorker = CreateRemote("HireWorker"),
 	BuyUpgrade = CreateRemote("BuyUpgrade"),
 	UpgradeWorker = CreateRemote("UpgradeWorker"),

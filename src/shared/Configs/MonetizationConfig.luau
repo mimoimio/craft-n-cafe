@@ -2,6 +2,8 @@
 -- All Robux product IDs live here. Fill the placeholder 0s after creating the
 -- passes/products on the Roblox Creator Dashboard.
 
+local MarketplaceService = game:GetService("MarketplaceService")
+
 export type GamePassConfig = {
 	Key: string,
 	DisplayName: string,
@@ -94,6 +96,85 @@ MonetizationConfig.StarterProduct = {
 	PriceHint = 19,
 	Icon = "rbxassetid://15402844695",
 } :: StarterProductConfig
+
+local priceCache = {}
+local priceFetches = {}
+local priceListeners = {}
+
+local function formatPrice(price: number): string
+	return `R$ {price}`
+end
+
+local function getPriceKey(productId: number, infoType): string
+	return `{infoType.Name}:{productId}`
+end
+
+local function notifyPriceListeners()
+	for _, listener in ipairs(table.clone(priceListeners)) do
+		listener()
+	end
+end
+
+local function fetchPrice(productId: number, infoType, fallbackPrice: number?)
+	local cacheKey = getPriceKey(productId, infoType)
+	if priceCache[cacheKey] ~= nil or priceFetches[cacheKey] then
+		return
+	end
+
+	priceFetches[cacheKey] = true
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return MarketplaceService:GetProductInfoAsync(productId, infoType)
+		end)
+
+		if ok and info and type(info.PriceInRobux) == "number" then
+			priceCache[cacheKey] = formatPrice(info.PriceInRobux)
+		else
+			priceCache[cacheKey] = fallbackPrice and formatPrice(fallbackPrice) or "Buy"
+		end
+
+		priceFetches[cacheKey] = nil
+		notifyPriceListeners()
+	end)
+end
+
+function MonetizationConfig.GetCachedPrice(productId: number, infoType, fallbackPrice: number?): string
+	if not MonetizationConfig.IsConfigured(productId) then
+		return "Setup required"
+	end
+
+	local cacheKey = getPriceKey(productId, infoType)
+	local cached = priceCache[cacheKey]
+	if cached ~= nil then
+		return cached
+	end
+
+	fetchPrice(productId, infoType, fallbackPrice)
+	return fallbackPrice and formatPrice(fallbackPrice) or "Buy"
+end
+
+function MonetizationConfig.SubscribePrices(listener: () -> ()): () -> ()
+	table.insert(priceListeners, listener)
+	return function()
+		local index = table.find(priceListeners, listener)
+		if index then
+			table.remove(priceListeners, index)
+		end
+	end
+end
+
+function MonetizationConfig.PrefetchPrices()
+	for _, product in ipairs(MonetizationConfig.CashProducts) do
+		MonetizationConfig.GetCachedPrice(product.ProductId, Enum.InfoType.Product, product.PriceHint)
+	end
+
+	local starter = MonetizationConfig.StarterProduct
+	MonetizationConfig.GetCachedPrice(starter.ProductId, Enum.InfoType.Product, starter.PriceHint)
+
+	for _, pass in pairs(MonetizationConfig.GamePasses) do
+		MonetizationConfig.GetCachedPrice(pass.PassId, Enum.InfoType.GamePass, pass.PriceHint)
+	end
+end
 
 function MonetizationConfig.IsConfigured(id: number?): boolean
 	return type(id) == "number" and id > 0

@@ -20,13 +20,19 @@ local MODERATOR_USER_IDS = {
 }
 
 function ModerationService.initialize()
-	-- [[ EXISTING SUBMIT CODE ]]
-	Remotes.SubmitReport.OnServerEvent:Connect(function(reporter, reportedUserId, reason, comment)
+	Remotes.SubmitReport.OnServerInvoke = function(reporter, reportedUserId, reason, comment)
+		if typeof(reporter) ~= "Instance" or not reporter:IsA("Player") then
+			return false, "Invalid reporter."
+		end
+		if type(reportedUserId) ~= "string" then
+			return false, "Invalid report target."
+		end
+
 		local reporterId = tostring(reporter.UserId)
 		local lastReportTime = cooldowns[reporterId] or 0
 		if os.time() - lastReportTime < REPORT_COOLDOWN then
 			warn(`[Moderation] {reporter.Name} is submitting reports too quickly.`)
-			return
+			return false, "Please wait before reporting again."
 		end
 		cooldowns[reporterId] = os.time()
 
@@ -35,7 +41,7 @@ function ModerationService.initialize()
 
 		if not reportedPlotState then
 			warn(`[Moderation] Failed to capture plot state for user {reportedUserId}.`)
-			return
+			return false, "Could not capture that plot."
 		end
 
 		local reportId = HttpService:GenerateGUID(false)
@@ -45,8 +51,8 @@ function ModerationService.initialize()
 			ReportId = reportId,
 			ReporterId = reporterId,
 			ReportedId = reportedUserId,
-			Reason = reason or "Inappropriate Build",
-			Comment = comment or "",
+			Reason = type(reason) == "string" and reason or "Inappropriate Build",
+			Comment = type(comment) == "string" and comment or "",
 			Timestamp = timestamp,
 			PlotSnapshot = {
 				grid = reportedPlotState.grid,
@@ -55,18 +61,18 @@ function ModerationService.initialize()
 			},
 		}
 
-		task.spawn(function()
-			local success, err = pcall(function()
-				ReportsDataStore:SetAsync("Report_" .. reportId, reportPayload)
-				ReportsIndexQueue:SetAsync("Report_" .. reportId, timestamp)
-			end)
-			if success then
-				print(`[Moderation] Successfully saved report {reportId} against {reportedUserId}`)
-			else
-				warn(`[Moderation] Failed to save report {reportId}: {err}`)
-			end
+		local success, err = pcall(function()
+			ReportsDataStore:SetAsync("Report_" .. reportId, reportPayload)
+			ReportsIndexQueue:SetAsync("Report_" .. reportId, timestamp)
 		end)
-	end)
+		if not success then
+			warn(`[Moderation] Failed to save report {reportId}: {err}`)
+			return false, "Report failed to save. Try again."
+		end
+
+		print(`[Moderation] Successfully saved report {reportId} against {reportedUserId}`)
+		return true, "Report submitted."
+	end
 
 	-- [[ NEW FETCH CODE FOR MODERATORS ]]
 	Remotes.FetchReports.OnServerInvoke = function(player, limit)

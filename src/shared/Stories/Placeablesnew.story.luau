@@ -33,7 +33,8 @@ local useRef = React.useRef
 
 local CATEGORIES = {
 	"Wall",
-	"Architecture",
+	"Floor",
+	"Roof",
 	"Surface",
 	"Cashier",
 	"Station",

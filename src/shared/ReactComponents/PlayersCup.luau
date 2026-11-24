@@ -122,7 +122,6 @@ return function(props)
 		if not cup and prevCupRef.current then
 			SoundController.Sound("TrashcanToss")
 			prevCupRef.current = cup
-			print("trashed")
 			return
 		end
 
@@ -154,14 +153,13 @@ return function(props)
 		prevCupRef.current = cup
 	end, { cup })
 
-
 	return e("Frame", {
 		Transparency = 1,
 		Size = UDim2.new(1, 0, 1, 0),
 		Visible = visible,
 		LayoutOrder = props.LayoutOrder,
 	}, {
-		Text =e(SmallText, {
+		Text = e(SmallText, {
 			Size = UDim2.new(1, 0, 0, 0),
 			Position = UDim2.new(1, -40, 0, 40),
 			AnchorPoint = Vector2.new(1, 0),
@@ -177,18 +175,23 @@ return function(props)
 			MinTextSize = smTextSize,
 			MaxTextSize = mdTextSize,
 		}),
-		bbgui = cupInstance and cupInstance.Parent and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA("BasePart")) and e("BillboardGui", {
-				Adornee = cupInstance and cupInstance.Parent and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA("BasePart")) or nil,
-				Size = UDim2.fromScale(3.5, 1),
-				ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0),
-				AlwaysOnTop = true,
-				ref = function() end,
-				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			}, {
-				scoregui = e(scoregui, {
-					cup = cup,
-				}),
-			}) or nil,
+		bbgui = cupInstance and cupInstance.Parent and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA(
+			"BasePart"
+		)) and e("BillboardGui", {
+			Adornee = cupInstance
+					and cupInstance.Parent
+					and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA("BasePart"))
+				or nil,
+			Size = UDim2.fromScale(3.5, 1),
+			ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0),
+			AlwaysOnTop = true,
+			ref = function() end,
+			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		}, {
+			scoregui = e(scoregui, {
+				cup = cup,
+			}),
+		}) or nil,
 		-- portal = (cup and cup.status and cupInstance and cupInstance.Parent) and ReactRoblox.createPortal({
 		-- --[[
 		-- currently just player's cup, later add

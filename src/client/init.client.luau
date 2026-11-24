@@ -1,5 +1,6 @@
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DispatchEvent = require(ReplicatedStorage.Shared.Controllers.DispatchEvent)
 local Reflex = require(ReplicatedStorage.Packages.Reflex)
@@ -17,6 +18,8 @@ type DispatchedAction = {
 	name: string,
 }
 
+local player = Players.LocalPlayer
+local playerId = player and tostring(player.UserId)
 local receiver = Reflex.createBroadcastReceiver({
 	start = function()
 		game.ReplicatedStorage.Shared.Events:WaitForChild("start"):FireServer()
@@ -29,6 +32,21 @@ game.ReplicatedStorage.Shared.Events.dispatch.OnClientEvent:Connect(function(act
 	-- end
 
 	receiver:dispatch(actions)
+
+	local relevantActions = {}
+	for _, action in actions do
+		-- i worry not adding hydrate here may desync. but beforehydrate is up there, should i worry?
+		warn(`action.name:`, action.name)
+		if action.name == `__hydrate__` then
+			warn(`HYDRATE PLAYER "{playerId}". ARGUMENTS:`)
+			for i, arg in action.arguments do
+				warn(`{i}) `, arg)
+			end
+		end
+		if action.arguments[1] == playerId then
+			table.insert(relevantActions, action)
+		end
+	end
 	DispatchEvent.OnActionsDispatched(actions)
 end)
 

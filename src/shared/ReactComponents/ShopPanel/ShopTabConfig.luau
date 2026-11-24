@@ -19,7 +19,8 @@ ShopTabConfig.ItemSubTabs = {
 	"Furniture",
 	"Seat",
 	"Wall",
-	"Architecture",
+	"Floor",
+	"Roof",
 	"Decoration",
 }
 
@@ -29,7 +30,8 @@ ShopTabConfig.CategoryLabels = {
 	Furniture = "Furniture",
 	Seat = "Seats",
 	Wall = "Walls",
-	Architecture = "Architecture",
+	Floor = "Floors",
+	Roof = "Roofs",
 	Decoration = "Decor",
 }
 
@@ -42,7 +44,8 @@ ShopTabConfig.Categories = {
 		Furniture = true,
 		Seat = true,
 		Wall = true,
-		Architecture = true,
+		Floor = true,
+		Roof = true,
 		Decoration = true,
 	},
 }

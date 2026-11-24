@@ -1,7 +1,4 @@
 -- Shared/ReactComponents/WorkerWarnings.luau
---[[
-TODO: repeat the warning every 3 secs once worker wants it
-]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
@@ -15,6 +12,8 @@ local useRef = React.useRef
 
 local player = Players.LocalPlayer
 local playerId = player and tostring(player.UserId) or "MockUser"
+
+local WARNING_INTERVAL = 3
 
 local function getPlacedStations(state)
 	local placed = {}
@@ -57,6 +56,7 @@ local function WorkerWarnings()
 		end
 
 		local function check()
+			local now = os.clock()
 			local state = GlobalState:getState()
 			local workers = state.Workers and state.Workers[playerId] or {}
 			local inventory = state.Inventory and state.Inventory[playerId] or {}
@@ -70,8 +70,9 @@ local function WorkerWarnings()
 						if not placed[stationId] and (inventory[stationId] or 0) > 0 then
 							currentMissing[stationId] = true
 
-							if not warnedRef.current[stationId] then
-								warnedRef.current[stationId] = true
+							local lastWarnedAt = warnedRef.current[stationId]
+							if not lastWarnedAt or now - lastWarnedAt >= WARNING_INTERVAL then
+								warnedRef.current[stationId] = now
 
 								local config = PlaceablesModule.GetConfig(stationId)
 								local displayName = config and config.DisplayName or stationId
@@ -107,7 +108,17 @@ local function WorkerWarnings()
 
 		check()
 
+		local running = true
+		local thread = task.spawn(function()
+			while running do
+				task.wait(0.5)
+				check()
+			end
+		end)
+
 		return function()
+			running = false
+			task.cancel(thread)
 			unsubWorkers()
 			unsubPlot()
 			unsubInventory()

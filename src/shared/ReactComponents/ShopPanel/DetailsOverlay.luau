@@ -1,11 +1,8 @@
 -- Shared/ReactComponents/ShopPanel/DetailsOverlay.luau
---[[
-TODO: use Mionum for numbers. and prices
-unrelated TODO: make level up rewards? helps on low cash moments?
-]]
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
+local Mionum = require(ReplicatedStorage.Packages.Mionum)
 
 local UIState = require(ReplicatedStorage.Shared.producers.UIState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -81,10 +78,6 @@ local function ItemModelViewport(props: {
 		),
 	})
 end
---[[
-
-TODO: add next and previous button. still in the scope of selected tab in the itemtab. (if cashier then next means going to the item down the listed items, which means the next register)
-]]
 local function DetailsOverlay(props: {
 	config: Types.PlaceableConfig,
 	amount: { [string]: number }?,
@@ -93,6 +86,8 @@ local function DetailsOverlay(props: {
 	currentInput: string?,
 	mobile: boolean,
 	onClose: () -> (),
+	onPrevious: (() -> ())?,
+	onNext: (() -> ())?,
 })
 	local config = props.config
 	local totalOwned = props.amount and props.amount[config.Id] or 0
@@ -100,13 +95,18 @@ local function DetailsOverlay(props: {
 	local canAfford = props.playerCash >= config.Price
 	local isLocked = props.locked == true
 
-	local btnText = `Buy ( {config.Price} )`
+	local priceText = Mionum.new(config.Price):toString()
+	local unlockLevelText = Mionum.new(config.UnlockLevel):toString()
+	local ownedText = Mionum.new(totalOwned):toString()
+	local maxAmountText = config.MaxAllowed == math.huge and "∞" or Mionum.new(config.MaxAllowed):toString()
+
+	local btnText = `Buy ( {priceText} )`
 	local btnColor = Color3.new(0.2, 0.7, 0.2)
 	local canBuy = true
 	local btnTextSize = props.mobile and 14 or 20
 
 	if isLocked then
-		btnText = `Unlock at Lvl {config.UnlockLevel}`
+		btnText = `Unlock at Lvl {unlockLevelText}`
 		btnColor = Color3.new(0.4, 0.4, 0.4)
 		canBuy = false
 	elseif isMaxed then
@@ -152,18 +152,77 @@ local function DetailsOverlay(props: {
 			Spacing = UDim.new(0, 8),
 			ZIndex = 41,
 		}, {
-			Header = e(SmallText, {
-				Text = `<font size="20"><b>{config.DisplayName}</b></font>\n<font color="rgb(180,180,180)">{config.Category}</font>`,
-				RichText = true,
-				TextXAlignment = Enum.TextXAlignment.Center,
-				TextYAlignment = Enum.TextYAlignment.Center,
-				AutomaticSize = Enum.AutomaticSize.XY,
+			HeaderRow = e("Frame", {
+				Size = UDim2.new(1, 0, 0, 44),
+				BackgroundTransparency = 1,
+				LayoutOrder = 1,
 				ZIndex = 42,
+			}, {
+				Previous = e(SmallButton, {
+					Padding = { All = UDim.new(0, 0) },
+					Size = UDim2.new(0, 36, 0, 36),
+					AutomaticSize = Enum.AutomaticSize.None,
+					Position = UDim2.new(0, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(0, 0.5),
+					BackgroundTransparency = 1,
+					Image = "rbxassetid://128846321008253",
+					ScaleType = Enum.ScaleType.Slice,
+					SliceCenter = Rect.new(50, 50, 54, 57),
+					Rounded = false,
+					HoverScale = true,
+					ZIndex = 43,
+					[React.Event.Activated] = props.onPrevious,
+				}, {
+					e(SmallText, {
+						Text = "<",
+						Size = UDim2.new(1, 0, 1, 0),
+						TextSize = 24,
+						TextScaled = true,
+						TextXAlignment = Enum.TextXAlignment.Center,
+						TextYAlignment = Enum.TextYAlignment.Center,
+					}),
+				}),
+				Header = e(SmallText, {
+					Text = `<font size="20"><b>{config.DisplayName}</b></font>\n<font color="rgb(180,180,180)">{config.Category}</font>`,
+					RichText = true,
+					TextXAlignment = Enum.TextXAlignment.Center,
+					TextYAlignment = Enum.TextYAlignment.Center,
+					Size = UDim2.new(1, -88, 1, 0),
+					Position = UDim2.new(0.5, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					AutomaticSize = Enum.AutomaticSize.None,
+					ZIndex = 43,
+				}),
+				Next = e(SmallButton, {
+					Padding = { All = UDim.new(0, 0) },
+					Size = UDim2.new(0, 36, 0, 36),
+					AutomaticSize = Enum.AutomaticSize.None,
+					Position = UDim2.new(1, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(1, 0.5),
+					BackgroundTransparency = 1,
+					Image = "rbxassetid://128846321008253",
+					ScaleType = Enum.ScaleType.Slice,
+					SliceCenter = Rect.new(50, 50, 54, 57),
+					Rounded = false,
+					HoverScale = true,
+					ZIndex = 43,
+					[React.Event.Activated] = props.onNext,
+				}, {
+					e(SmallText, {
+						Text = ">",
+						Size = UDim2.new(1, 0, 1, 0),
+						TextSize = 24,
+						TextScaled = true,
+						TextXAlignment = Enum.TextXAlignment.Center,
+						TextYAlignment = Enum.TextYAlignment.Center,
+					}),
+				}),
 			}),
 			Image = e("ImageLabel", {
 				BackgroundTransparency = 1,
 				BackgroundColor3 = Color3.new(1, 1, 1),
 				Size = UDim2.new(1, 0, 0, props.mobile and 100 or 200),
+				LayoutOrder = 2,
 				ZIndex = 42,
 				Image = "rbxassetid://120520009441669",
 				SliceCenter = Rect.new(8, 8, 92, 92),
@@ -172,7 +231,7 @@ local function DetailsOverlay(props: {
 				itemmodelviewport = e(ItemModelViewport, { config = config }),
 			}),
 			Stats = e(SmallText, {
-				Text = `<b>Price:</b> {config.Price}\n<b>Unlock Level:</b> {config.UnlockLevel}\n<b>Owned:</b> {totalOwned} / {config.MaxAllowed == math.huge and "∞" or config.MaxAllowed}`,
+				Text = `<b>Price:</b> {priceText}\n<b>Unlock Level:</b> {unlockLevelText}\n<b>Owned:</b> {ownedText} / {maxAmountText}`,
 				RichText = true,
 				TextWrapped = false,
 				Size = UDim2.new(1, 0, 0, 0),

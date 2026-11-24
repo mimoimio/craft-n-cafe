@@ -1,8 +1,4 @@
 -- Shared/ReactComponents/BuildPanel.luau
---[[
-TODO: Label the item when placing and show how much there is in inventory.
-TODO: BUG: Stuck in buildpanel when zoomed in. cant press o or i to zoom out. Maybe put in main, when press ESC key, toggle("none")
-]]
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,6 +23,7 @@ local SmallButton = require(Primitives.SmallButton)
 local SmallText = require(Primitives.SmallText)
 local Padding = require(Primitives.Padding)
 local SoundController = require(ReplicatedStorage.Shared.Controllers.SoundController)
+local Toasts = require(script.Parent.Toasts)
 
 local e = React.createElement
 local useState = React.useState
@@ -68,6 +65,19 @@ local function BuildPanel()
 	local primaryColor, setPrimaryColor = useState(nil)
 	local secondaryColor, setSecondaryColor = useState(nil)
 	local activeChannel, setActiveChannel = useState("Primary")
+	local toast = Toasts.useToast()
+
+	useEffect(function()
+		PlacementController:setErrorHandler(function(message)
+			if toast then
+				toast.open(message, 3, Color3.new(1, 0.3, 0.3))
+			end
+		end)
+
+		return function()
+			PlacementController:setErrorHandler(nil)
+		end
+	end, { toast })
 
 	local xs, sm, md, lg, xl = useBreakpoint()
 	local mobile = xs or sm or md
@@ -230,6 +240,10 @@ local function BuildPanel()
 		print("no playerinventory")
 		return nil
 	end
+
+	local selectedConfig = selectedItem and PlaceablesModule.GetConfig(selectedItem) or nil
+	local selectedCount = selectedItem and (playerInventory[selectedItem] or 0) or 0
+	local showItemLabel = selectedConfig ~= nil and not DELETEMODE and not PAINTMODE
 
 	for itemId, count in pairs(playerInventory) do
 		if count > 0 then
@@ -407,7 +421,21 @@ local function BuildPanel()
 			Size = UDim2.new(0, 0, 0, 0),
 			ZIndex = 10,
 		}, {
+			ItemLabel = showItemLabel and e(SmallText, {
+				LayoutOrder = 1,
+				Text = `{selectedConfig.DisplayName}  <font color="rgb(190,190,190)">x{selectedCount}</font>`,
+				RichText = true,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				TextSize = mobile and 16 or 22,
+				TextScaled = true,
+				Size = UDim2.new(0, mobile and 260 or 360, 0, 26),
+				AutomaticSize = Enum.AutomaticSize.None,
+				BackgroundColor3 = Color3.new(0, 0, 0),
+				BackgroundTransparency = 0.45,
+			}) or nil,
+
 			Paint = (selectedItem and not DELETEMODE) and e(PaintDock, {
+				LayoutOrder = 2,
 				activeChannel = activeChannel,
 				primaryColor = primaryColor,
 				secondaryColor = secondaryColor,
@@ -442,7 +470,7 @@ local function BuildPanel()
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 
 				Spacing = UDim.new(0, 16),
-				LayoutOrder = 2,
+				LayoutOrder = 3,
 			}, {
 				Delete = e(SmallButton, {
 					Image = "",

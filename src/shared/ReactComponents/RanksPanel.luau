@@ -92,10 +92,15 @@ local function RanksPanel()
 	for index, id in ipairs(LeaderboardConfig.Order) do
 		local board = LeaderboardConfig.Boards[id]
 		tabButtons[id] = e(SmallButton, {
+			Image = "rbxassetid://128846321008253",
+			HoverScale = true,
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(50, 50, 54, 57),
+			Rounded = false,
 			Size = UDim2.new(0, mobile and 92 or 130, 0, 34),
 			AutomaticSize = Enum.AutomaticSize.None,
-			BackgroundTransparency = boardId == id and 0.1 or 0.35,
-			BackgroundColor3 = boardId == id and Color3.fromRGB(80, 60, 120) or Color3.fromRGB(42, 39, 48),
+			BackgroundTransparency = 1,
+			ImageColor3 = boardId == id and Color3.fromRGB(132, 106, 184) or Color3.fromRGB(42, 39, 48),
 			LayoutOrder = index,
 			[React.Event.Activated] = function()
 				setBoardId(id)
@@ -180,15 +185,15 @@ local function RanksPanel()
 	end
 
 	return e(Panel, {
-		Title = "Cafe Ranks",
+		Title = "Leaderboards",
 		Open = isOpen,
 		Size = mobile and UDim2.fromScale(0.92, 0.8) or UDim2.fromScale(0.5, 0.75),
 		Spacing = UDim.new(0, 8),
 		Padding = { All = UDim.new(0, 12) },
-		BackgroundImage = "rbxassetid://120520009441669",
-		ScaleType = Enum.ScaleType.Slice,
+		BackgroundImage = "rbxassetid://99700456312840",
 		SliceCenter = Rect.new(8, 8, 92, 92),
-		BackgroundImageColor3 = Color3.fromRGB(70, 62, 88),
+		ScaleType = Enum.ScaleType.Slice,
+		-- BackgroundImageColor3 = Color3.fromRGB(70, 62, 88),
 		BackgroundImageTransparency = 0.1,
 		OpenPosition = UDim2.fromScale(0.5, 0.5),
 		HiddenPosition = UDim2.fromScale(0.5, 1.5),

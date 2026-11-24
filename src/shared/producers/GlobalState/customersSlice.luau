@@ -211,7 +211,6 @@ local actions = {
 				local new = table.clone(customer)
 				new.customerAction = "leaving"
 				new.actionStartTime = payload.timestamp
-				new.targetSeatUuid = nil
 				return new
 			end)
 		)

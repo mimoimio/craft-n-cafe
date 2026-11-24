@@ -1,8 +1,4 @@
---[[
-TODO: diverge architecture into floor and roof.
-TODO: space out item unlock progression for each categories
-]]
-return {
+local placeables = {
 	{
 		Id = "cup_station",
 		DisplayName = "Cups",
@@ -64,7 +60,7 @@ return {
 		DisplayName = "Half Stone Brick Wall",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 6,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -80,7 +76,7 @@ return {
 		DisplayName = "Fence",
 		Category = "Wall",
 		Price = 100,
-		UnlockLevel = 4,
+		UnlockLevel = 8,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -88,15 +84,15 @@ return {
 		DisplayName = "Modern Table",
 		Category = "Furniture",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 10,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Roof Corner",
 		DisplayName = "Roof Corner",
-		Category = "Architecture",
+		Category = "Roof",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 6,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -104,13 +100,13 @@ return {
 		DisplayName = "Plank Wall Window",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 9,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Thin Roof",
 		DisplayName = "Thin Roof",
-		Category = "Architecture",
+		Category = "Roof",
 		Price = 25,
 		UnlockLevel = 4,
 		MaxAllowed = math.huge,
@@ -118,7 +114,7 @@ return {
 	{
 		Id = "Roof",
 		DisplayName = "Roof",
-		Category = "Architecture",
+		Category = "Roof",
 		Price = 25,
 		UnlockLevel = 4,
 		MaxAllowed = math.huge,
@@ -128,15 +124,15 @@ return {
 		DisplayName = "Brick Wall",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 7,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Floor",
 		DisplayName = "Big Floor",
-		Category = "Architecture",
+		Category = "Floor",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 6,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -144,7 +140,7 @@ return {
 		DisplayName = "Hanged Picture Frame",
 		Category = "Decoration",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 7,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -158,9 +154,9 @@ return {
 	{
 		Id = "Roof Edge",
 		DisplayName = "Roof Edge",
-		Category = "Architecture",
+		Category = "Roof",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 9,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -168,7 +164,7 @@ return {
 		DisplayName = "Concrete Wall",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 5,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -182,7 +178,7 @@ return {
 	{
 		Id = "Floor Small",
 		DisplayName = "Small Floor",
-		Category = "Architecture",
+		Category = "Floor",
 		Price = 25,
 		UnlockLevel = 4,
 		MaxAllowed = math.huge,
@@ -192,7 +188,7 @@ return {
 		DisplayName = "Beanbag Chair",
 		Category = "Seat",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 6,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -200,7 +196,7 @@ return {
 		DisplayName = "Glass Wall",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 10,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -224,7 +220,7 @@ return {
 		DisplayName = "Stone Railing",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 13,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -232,7 +228,7 @@ return {
 		DisplayName = "Glass Door",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 12,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -240,15 +236,15 @@ return {
 		DisplayName = "Sofa",
 		Category = "Seat",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 9,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Big Wood Floor",
 		DisplayName = "Big Wood Floor",
-		Category = "Architecture",
+		Category = "Floor",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 5,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -256,7 +252,7 @@ return {
 		DisplayName = "Counter",
 		Category = "Furniture",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 6,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -272,7 +268,7 @@ return {
 		DisplayName = "Fancy Wall",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 11,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -280,7 +276,7 @@ return {
 		DisplayName = "Wall Candle Holder",
 		Category = "Decoration",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 9,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -296,7 +292,7 @@ return {
 		DisplayName = "Half Concrete Wall",
 		Category = "Wall",
 		Price = 12,
-		UnlockLevel = 4,
+		UnlockLevel = 5,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -304,15 +300,15 @@ return {
 		DisplayName = "Stone Brick Wall",
 		Category = "Wall",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 6,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Hanging Lamp",
 		DisplayName = "Hanging Lamp",
-		Category = "Furniture",
+		Category = "Decoration",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 12,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -320,7 +316,7 @@ return {
 		DisplayName = "Counter Corner",
 		Category = "Furniture",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 8,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -336,13 +332,13 @@ return {
 		DisplayName = "Candle",
 		Category = "Decoration",
 		Price = 25,
-		UnlockLevel = 4,
+		UnlockLevel = 5,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Small Wood Floor",
 		DisplayName = "Small Wood Floor",
-		Category = "Architecture",
+		Category = "Floor",
 		Price = 25,
 		UnlockLevel = 4,
 		MaxAllowed = math.huge,
@@ -352,7 +348,7 @@ return {
 		DisplayName = "Wall Lamp",
 		Category = "Decoration",
 		Price = 25,
-		UnlockLevel = 5,
+		UnlockLevel = 11,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -368,15 +364,15 @@ return {
 		DisplayName = "Shelf",
 		Category = "Decoration",
 		Price = 25,
-		UnlockLevel = 5,
+		UnlockLevel = 13,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Small Carpet Floor",
 		DisplayName = "Small Carpet Floor",
-		Category = "Architecture",
+		Category = "Floor",
 		Price = 5,
-		UnlockLevel = 6,
+		UnlockLevel = 8,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -392,15 +388,15 @@ return {
 		DisplayName = "Potted Blinkroot",
 		Category = "Decoration",
 		Price = 100,
-		UnlockLevel = 6,
+		UnlockLevel = 15,
 		MaxAllowed = math.huge,
 	},
 	{
 		Id = "Big Carpet Floor",
 		DisplayName = "Big Carpet Floor",
-		Category = "Architecture",
+		Category = "Floor",
 		Price = 25,
-		UnlockLevel = 6,
+		UnlockLevel = 11,
 		MaxAllowed = math.huge,
 	},
 	{
@@ -456,7 +452,7 @@ return {
 		DisplayName = "Register #5",
 		Category = "Cashier",
 		Price = 15000,
-		UnlockLevel = 16,
+		UnlockLevel = 15,
 		MaxAllowed = 1,
 	},
 	{
@@ -468,3 +464,8 @@ return {
 		MaxAllowed = 1,
 	},
 }
+
+table.sort(placeables, function(a, b)
+	return a.UnlockLevel < b.UnlockLevel
+end)
+return placeables

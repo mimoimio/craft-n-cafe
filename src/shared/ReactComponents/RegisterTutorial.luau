@@ -47,6 +47,10 @@ local function ScreenGuiCircle(props: { TargetButton: GuiObject?, Color: Color3?
 			return UDim2.new()
 		end
 		local center = props.TargetButton.AbsolutePosition + (props.TargetButton.AbsoluteSize / 2)
+
+		if math.random() < 0.1 then
+			-- warn(`Center: {center},`, "props.TargetButton:", props.TargetButton)
+		end
 		return UDim2.fromOffset(center.X, center.Y)
 	end, { props.TargetButton })
 
@@ -174,7 +178,7 @@ local function RegisterTutorial()
 		if panel ~= "shop" then
 			stepText = "More registers mean more customers. Go place another one!"
 			circleTarget2D = targets["ShopButton"]
-		elseif not itemTarget then
+		elseif not (itemTarget and itemTarget.Parent) then -- check parent also important, or else it will target an unparented target
 			if subTabTarget then
 				stepText = "Open the Registers tab in the catalog."
 				circleTarget2D = subTabTarget

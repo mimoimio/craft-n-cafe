@@ -121,6 +121,8 @@ function ShopService.BuyUpgrade(player: Player, payload: Types.BuyUpgradeRemoteP
 	local playerId = tostring(player.UserId)
 	local state = GlobalState:getState()
 	local playerStats = state.Stats and state.Stats[playerId]
+	local playerInventory = state.Inventory and state.Inventory[playerId] or {}
+	local plotState = state.Plot and state.Plot[playerId]
 	if not playerStats then
 		return
 	end
@@ -144,6 +146,33 @@ function ShopService.BuyUpgrade(player: Player, payload: Types.BuyUpgradeRemoteP
 		return
 	end
 
+	if config.IngredientId then
+		local stationId = config.IngredientId .. "_station"
+		local ownsStation = (playerInventory[stationId] or 0) > 0
+
+		if not ownsStation and plotState then
+			for _, item in pairs(plotState.placedItems or {}) do
+				if item.id == stationId then
+					ownsStation = true
+					break
+				end
+			end
+			if not ownsStation then
+				for _, item in pairs(plotState.spatialItems or {}) do
+					if item.id == stationId then
+						ownsStation = true
+						break
+					end
+				end
+			end
+		end
+
+		if not ownsStation then
+			warn(`ShopService: {playerId} tried to upgrade {config.Id} without owning {stationId}`)
+			return
+		end
+	end
+
 	local currentUpgrades = playerStats.Upgrades or {}
 	local currentLevel = currentUpgrades[config.Id] or 0
 	if currentLevel >= config.MaxLevel then
@@ -155,10 +184,6 @@ function ShopService.BuyUpgrade(player: Player, payload: Types.BuyUpgradeRemoteP
 	if playerStats.Cash < cost then
 		return
 	end
-	--[[
-TODO: initially, GlobalState.Stats[id].Upgrades will be an empty table.
-So upgrades will literally
-]]
 	GlobalState.buyUpgrade(playerId, {
 		upgradeId = config.Id,
 		cost = cost,

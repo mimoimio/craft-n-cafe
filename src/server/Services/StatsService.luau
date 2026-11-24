@@ -5,7 +5,13 @@ local GlobalState = require(ReplicatedStorage.Shared.producers.GlobalState)
 local StatsService = {}
 function StatsService.initialize()
 	Remotes.ToggleCafeOpen.OnServerEvent:Connect(function(player)
-		GlobalState.toggleCafeOpen(tostring(player.UserId))
+		local state = GlobalState:getState()
+		local pId = tostring(player.UserId)
+		local playerstats = state.Stats[pId]
+
+		warn("playerstats.CafeOpen", playerstats.CafeOpen)
+		GlobalState.toggleCafeOpen(pId)
+		warn("playerstats.CafeOpen", playerstats.CafeOpen)
 	end)
 	Remotes.ToggleSfx.OnServerEvent:Connect(function(player)
 		GlobalState.toggleSfx(tostring(player.UserId))

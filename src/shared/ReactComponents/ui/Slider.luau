@@ -26,7 +26,7 @@ local function Slider(props: {
 		if not barRef.current then
 			return
 		end
-		
+
 		local bar = barRef.current
 		local relativeX = inputPosition.X - bar.AbsolutePosition.X
 		local percentage = math.clamp(relativeX / bar.AbsoluteSize.X, 0, 1)
@@ -57,7 +57,9 @@ local function Slider(props: {
 	-- Gamepad/Keyboard Input Hook
 	React.useEffect(function()
 		local bar = barRef.current
-		if not bar then return end
+		if not bar then
+			return
+		end
 
 		-- 1. Trap the selection engine
 		bar.NextSelectionLeft = bar
@@ -66,7 +68,9 @@ local function Slider(props: {
 		-- 2. Listen for Left/Right presses
 		local inputConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
 			-- Only apply if this specific slider is currently selected
-			if GuiService.SelectedObject ~= bar then return end
+			if GuiService.SelectedObject ~= bar then
+				return
+			end
 
 			local code = input.KeyCode
 			if code == Enum.KeyCode.DPadLeft or code == Enum.KeyCode.Left then
@@ -120,6 +124,7 @@ local function Slider(props: {
 	return e("Frame", {
 		Size = UDim2.new(1, 0, 0, 44),
 		BackgroundTransparency = 1,
+		LayoutOrder = props.LayoutOrder,
 	}, {
 		Label = e("TextLabel", {
 			Text = `{props.Label}: {math.floor(localValue * 100)}%`,

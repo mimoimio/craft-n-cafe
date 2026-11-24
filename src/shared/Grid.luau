@@ -55,22 +55,30 @@ function Grid.worldToSolid(
 	return math.round(cornerLocalX / Grid.SIZE), math.round(cornerLocalZ / Grid.SIZE)
 end
 
-function Grid.worldToEdge(worldPos: Vector3, plotCFrame: CFrame, rotation: number): (string, GridStud, GridStud)
+function Grid.worldToEdge(
+	worldPos: Vector3,
+	plotCFrame: CFrame,
+	rotation: number,
+	itemWidth: GridStud?,
+	itemLength: GridStud?
+): (string, GridStud, GridStud)
 	local localPos = plotCFrame:PointToObjectSpace(worldPos)
 
 	local rawX = localPos.X / Grid.SIZE
 	local rawZ = localPos.Z / Grid.SIZE
 
+	local width = math.max(1, itemWidth or 1)
+	local length = math.max(1, itemLength or 1)
 	local isRotated = math.abs(rotation % 180) == 90
 
 	if isRotated then
 		-- Rotated 90 or 270: It's a Vertical Wall.
-		-- Snap rigidly to X-lines (round), slide smoothly along Z-cells (floor).
-		return "Wall_V", math.round(rawX), math.floor(rawZ)
+		-- Snap rigidly to X-lines (round), center the wall along Z on the cursor.
+		return "Wall_V", math.round(rawX), math.floor(rawZ) - math.floor(length / 2)
 	else
 		-- Rotated 0 or 180: It's a Horizontal Wall.
-		-- Snap rigidly to Z-lines (round), slide smoothly along X-cells (floor).
-		return "Wall_H", math.floor(rawX), math.round(rawZ)
+		-- Snap rigidly to Z-lines (round), center the wall along X on the cursor.
+		return "Wall_H", math.floor(rawX) - math.floor(width / 2), math.round(rawZ)
 	end
 end
 

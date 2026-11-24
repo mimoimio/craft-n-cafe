@@ -1,6 +1,3 @@
---[[
-TODO: change to invoke server, and use ../Toasts.useToast().open("success" or "failed")
-]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
 local e = React.createElement
@@ -13,11 +10,13 @@ local Primitives = ReplicatedStorage.Shared.ReactComponents.ui
 local VStack = require(Primitives.VStack)
 local SmallButton = require(Primitives.SmallButton)
 local SmallText = require(Primitives.SmallText)
+local Toasts = require(script.Parent.Toasts)
 
 local ReportPanel = function(props)
 	local panel, setPanel = useState("none")
 	local targetId, setTargetId = useState(nil)
 	local submitting, setSubmitting = useState(false)
+	local toast = Toasts.useToast()
 
 	useEffect(function()
 		local unsub = UIState:subscribe(function(state)
@@ -39,13 +38,28 @@ local ReportPanel = function(props)
 		end
 		setSubmitting(true)
 
-		-- Fire remote to server (We will build the server side next)
-		Remotes.SubmitReport:FireServer(targetId, "Inappropriate Build", "Submitted via Mailbox")
+		task.spawn(function()
+			local ok, success, message = pcall(function()
+				return Remotes.SubmitReport:InvokeServer(targetId, "Inappropriate Build", "Submitted via Mailbox")
+			end)
 
-		task.wait(1) -- Fake loading for UX
-		setSubmitting(false)
-		UIState.setReportTargetId(nil)
-		UIState.toggle("none")
+			if not ok then
+				success = false
+				message = "Report failed. Try again."
+			end
+
+			setSubmitting(false)
+
+			if success then
+				if toast then
+					toast.open(message or "Report submitted.", 3, Color3.fromRGB(120, 220, 150))
+				end
+				UIState.setReportTargetId(nil)
+				UIState.toggle("none")
+			elseif toast then
+				toast.open(message or "Report failed. Try again.", 3, Color3.fromRGB(255, 90, 90))
+			end
+		end)
 	end
 
 	return e("Frame", {

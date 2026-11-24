@@ -311,6 +311,30 @@ local function Customer(props: {
 		local plotPart = props.BaseModel.Part
 		local floorY = plotPart.Position.Y + (plotPart.Size.Y / 2)
 
+		local seatInstance = nil
+		if props.SeatData and props.SeatData.uuid then
+			local seatModel = props.BaseModel:FindFirstChild(props.SeatData.uuid, true)
+			if seatModel then
+				seatInstance = seatModel:FindFirstChildWhichIsA("Seat", true)
+			end
+		end
+
+		local seatDisabledByUs = false
+		local function disableSeat()
+			if seatInstance and seatInstance.Parent and not seatInstance.Disabled then
+				seatInstance.Disabled = true
+				seatDisabledByUs = true
+			end
+		end
+		local function releaseSeat()
+			if seatInstance and seatDisabledByUs then
+				if seatInstance.Parent then
+					seatInstance.Disabled = false
+				end
+				seatDisabledByUs = false
+			end
+		end
+
 		local spotCF = getCounterTargetCFrame(props.BaseModel, props.CashierData)
 		local seatCF = getSeatTargetCFrame(props.BaseModel, props.SeatData)
 
@@ -340,6 +364,10 @@ local function Customer(props: {
 			prompt.Enabled = false
 			targetFloorPos = Vector3.new(entranceCF.Position.X, floorY, entranceCF.Position.Z)
 			finalCF = entranceCF
+		end
+
+		if action == "sitting" or action == "leaving" then
+			disableSeat()
 		end
 
 		if action == "paid" or action == "leaving" then
@@ -471,28 +499,19 @@ local function Customer(props: {
 					(action == "paid" or action == "emptyHanded" or action == "leaving")
 					and (failedpath or moveToFinished or broke)
 				then
+					releaseSeat()
 					GlobalState.removeCustomer(props.PlayerId, props.Customer.id)
 				end
 
 				if action == "sitting" and (moveToFinished or failedpath or broke) and seatCF then
-					local seatInstance = nil
-					if props.SeatData and props.SeatData.uuid then
-						local seatModel = props.BaseModel:FindFirstChild(props.SeatData.uuid, true)
-						if seatModel then
-							seatInstance = seatModel:FindFirstChildWhichIsA("Seat", true)
-						end
+					disableSeat()
+
+					if humanoid.Sit then
+						humanoid.Sit = false
 					end
 
-					if seatInstance then
-						rootPart.Anchored = false
-						seatInstance.Disabled = false
-						-- FIX: Prevent "Seat is occupied" warnings!
-						if seatInstance.Occupant == nil then
-							seatInstance:Sit(humanoid)
-						end
-					else
-						rootPart.CFrame = seatCF
-					end
+					rootPart.Anchored = true
+					rootPart.CFrame = seatCF
 
 					local sitAnim = ReplicatedStorage.Shared.Animations:FindFirstChild("Sit")
 					if sitAnim and animator then
@@ -507,6 +526,7 @@ local function Customer(props: {
 
 		return function()
 			isNavigating = false
+			releaseSeat()
 			if activeTween then
 				activeTween:Cancel()
 			end

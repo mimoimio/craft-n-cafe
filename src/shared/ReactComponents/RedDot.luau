@@ -59,11 +59,13 @@ local function RedDot(props: {
 		Size = UDim2.fromOffset(size, size),
 		Position = props.Position,
 		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
+		AnchorPoint = props.AnchorPoint or Vector2.new(0.5, 0.5),
 		ClipsDescendants = true,
+		AutomaticSize = Enum.AutomaticSize.None,
 	}, {
 		Sprite = React.createElement("ImageLabel", {
 			Image = "rbxassetid://74072152836235",
+			AutomaticSize = Enum.AutomaticSize.None,
 			ScaleType = Enum.ScaleType.Fit,
 			Size = UDim2.fromOffset(4 * size, 4 * size),
 			-- Map the provided context binding to the UDim2 position

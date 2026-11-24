@@ -1,7 +1,4 @@
 -- Shared/ReactComponents/StorePanel.luau
---[[
-TODO: refactor so no yields when opening this panel. Dont GetProductInfo everytime.
-]]
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,29 +25,6 @@ local useState = React.useState
 
 local player = Players.LocalPlayer
 local playerId = player and tostring(player.UserId) or "MockUser"
-
-local function formatPrice(price: number?): string
-	if type(price) ~= "number" then
-		return "Buy"
-	end
-	return `R$ {price}`
-end
-
-local function getProductPrice(productId: number, infoType, fallback: number): string
-	if not MonetizationConfig.IsConfigured(productId) then
-		return "Setup required"
-	end
-
-	local ok, info = pcall(function() -- no need to call everytime.
-		return MarketplaceService:GetProductInfo(productId, infoType)
-	end)
-
-	if ok and info and info.PriceInRobux then
-		return formatPrice(info.PriceInRobux)
-	end
-
-	return formatPrice(fallback)
-end
 
 local function StoreCard(props: {
 	Title: string,
@@ -190,38 +164,30 @@ local function StorePanel(props: { Embedded: boolean? }?)
 	end, {})
 
 	useEffect(function()
-		local running = true
-
-		task.spawn(function()
+		local function updatePrices()
 			local fetched = {}
 			local infoTypeProduct = Enum.InfoType.Product
 			local infoTypeGamePass = Enum.InfoType.GamePass
 
 			for _, product in ipairs(MonetizationConfig.CashProducts) do
-				if running then
-					fetched[product.Key] = getProductPrice(product.ProductId, infoTypeProduct, product.PriceHint)
-				end
+				fetched[product.Key] =
+					MonetizationConfig.GetCachedPrice(product.ProductId, infoTypeProduct, product.PriceHint)
 			end
 
 			local starter = MonetizationConfig.StarterProduct
-			if running then
-				fetched[starter.Key] = getProductPrice(starter.ProductId, infoTypeProduct, starter.PriceHint)
-			end
+			fetched[starter.Key] =
+				MonetizationConfig.GetCachedPrice(starter.ProductId, infoTypeProduct, starter.PriceHint)
 
 			for _, pass in pairs(MonetizationConfig.GamePasses) do
-				if running then
-					fetched[pass.Key] = getProductPrice(pass.PassId, infoTypeGamePass, pass.PriceHint)
-				end
+				fetched[pass.Key] = MonetizationConfig.GetCachedPrice(pass.PassId, infoTypeGamePass, pass.PriceHint)
 			end
 
-			if running then
-				setPrices(fetched)
-			end
-		end)
-
-		return function()
-			running = false
+			setPrices(fetched)
 		end
+
+		local unsub = MonetizationConfig.SubscribePrices(updatePrices)
+		updatePrices()
+		return unsub
 	end, {})
 
 	local ownedPasses = stats and stats.OwnedGamePasses or {}

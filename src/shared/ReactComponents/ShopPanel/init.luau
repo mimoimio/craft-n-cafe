@@ -7,6 +7,7 @@ local Reflex = require(ReplicatedStorage.Packages.Reflex)
 local UIState = require(ReplicatedStorage.Shared.producers.UIState)
 local GlobalState = require(ReplicatedStorage.Shared.producers.GlobalState)
 local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
+local Types = require(ReplicatedStorage.Shared.Types)
 
 local Primitives = ReplicatedStorage.Shared.ReactComponents.ui
 local Panel = require(Primitives.Panel)
@@ -19,7 +20,9 @@ local Padding = require(Primitives.Padding)
 local ShopTabs = require(script.ShopTabs)
 local ShopTabConfig = require(script.ShopTabConfig)
 local ItemTab = require(script.ItemTab)
+local ItemSubTabs = require(script.ItemSubTabs)
 local UpgradeTab = require(script.UpgradeTab)
+local UpgradeSubTabs = require(script.UpgradeSubTabs)
 local StaffTab = require(script.StaffTab)
 local PremiumTab = require(script.PremiumTab)
 local DetailsOverlay = require(script.DetailsOverlay)
@@ -170,6 +173,7 @@ local function ShopPanel()
 	local category, setCategory = useState(nil)
 	local tab, setTab = useState("item")
 	local itemSubTab, setItemSubTab = useState(ShopTabConfig.getDefaultItemSubTab())
+	local upgradeSubTab, setUpgradeSubTab = useState(UpgradeSubTabs.DefaultSubTab)
 	local selectingCategory, setSelectingCategory = useBinding(nil)
 
 	useEffect(function()
@@ -289,6 +293,7 @@ local function ShopPanel()
 		setCategory(nil)
 		setSelectedItem(nil)
 		setItemSubTab(ShopTabConfig.getDefaultItemSubTab())
+		setUpgradeSubTab(UpgradeSubTabs.DefaultSubTab)
 	end, { tab })
 
 	useEffect(function()
@@ -312,6 +317,67 @@ local function ShopPanel()
 	local selectedConfig = selectedItem and PlaceablesModule.GetConfig(selectedItem)
 	local isLocked = selectedConfig and playerStats.Level < selectedConfig.UnlockLevel
 
+	local itemList = {}
+	if isItemTab then
+		for _, config in ipairs(PlaceablesModule.Array) do
+			if config.Category == itemSubTab then
+				table.insert(itemList, config)
+			end
+		end
+	end
+
+	local function clearUnlock(itemId: string)
+		if unackedUnlocks[itemId] then
+			setUnackedUnlocks(function(prevMap)
+				local nextMap = table.clone(prevMap)
+				nextMap[itemId] = nil
+				return nextMap
+			end)
+		end
+	end
+
+	local function clearCategory(category: string)
+		setUnackedUnlocks(function(prevMap)
+			local nextMap = table.clone(prevMap)
+			local changed = false
+			for _, config in ipairs(PlaceablesModule.Array) do
+				if config.Category == category and nextMap[config.Id] then
+					nextMap[config.Id] = nil
+					changed = true
+				end
+			end
+			return changed and nextMap or prevMap
+		end)
+	end
+
+	local categoryHasUnacked = {}
+	local hasUnackedItem = false
+	for _, config in ipairs(PlaceablesModule.Array) do
+		if unackedUnlocks[config.Id] then
+			hasUnackedItem = true
+			categoryHasUnacked[config.Category] = true
+		end
+	end
+
+	local function navigateItem(delta: number)
+		if #itemList == 0 then
+			return
+		end
+
+		local currentIndex = 1
+		for index, config in ipairs(itemList) do
+			if config.Id == selectedItem then
+				currentIndex = index
+				break
+			end
+		end
+
+		local nextIndex = ((currentIndex - 1 + delta) % #itemList) + 1
+		local nextItemId = itemList[nextIndex].Id
+		setSelectedItem(nextItemId)
+		clearUnlock(nextItemId)
+	end
+
 	local detailsOverlay = (selectedConfig and isItemTab)
 			and e(DetailsOverlay, {
 				config = selectedConfig,
@@ -322,6 +388,12 @@ local function ShopPanel()
 				mobile = mobile,
 				onClose = function()
 					setSelectedItem(nil)
+				end,
+				onPrevious = function()
+					navigateItem(-1)
+				end,
+				onNext = function()
+					navigateItem(1)
 				end,
 			})
 		or nil
@@ -351,19 +423,29 @@ local function ShopPanel()
 			BackgroundImage = "rbxassetid://99700456312840",
 			SliceCenter = Rect.new(8, 8, 92, 92),
 			ScaleType = Enum.ScaleType.Slice,
+			Spacing = UDim.new(0, 8),
 		}, {
-			e("ScrollingFrame", {
-				Size = UDim2.fromScale(1, 1),
+			SubTabs = e(UpgradeSubTabs.Component, {
+				subTab = upgradeSubTab,
+				mobile = mobile,
+				onSelectSubTab = setUpgradeSubTab,
+			}),
+			Scroll = e("ScrollingFrame", {
+				Size = UDim2.new(1, 0, 1, -(mobile and 36 or 48)),
+				LayoutOrder = 2,
 				Selectable = false,
 				AutomaticCanvasSize = Enum.AutomaticSize.XY,
 				CanvasSize = UDim2.new(1, 0, 0, 0),
 				BackgroundTransparency = 1,
-				-- BackgroundColor3 = Color3.new(1, 0, 1),
 				ScrollBarThickness = 4,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
 			}, {
-
-				e(UpgradeTab, { plotState = plotState, playerStats = playerStats }),
+				e(UpgradeTab, {
+					plotState = plotState,
+					playerStats = playerStats,
+					amount = amount,
+					subTab = upgradeSubTab,
+				}),
 			}),
 		})
 	elseif tab == "staff" then
@@ -397,14 +479,22 @@ local function ShopPanel()
 			LayoutOrder = 4,
 			HorizontalFlex = Enum.UIFlexAlignment.Fill,
 			VerticalFlex = Enum.UIFlexAlignment.Fill,
+			Spacing = UDim.new(0, 8),
 		}, {
-			e("ScrollingFrame", {
-				Size = UDim2.fromScale(1, 1),
+			SubTabs = e(ItemSubTabs, {
+				mobile = mobile,
+				subTab = itemSubTab,
+				categoryHasUnacked = categoryHasUnacked,
+				onSelectSubTab = setItemSubTab,
+				onClearCategory = clearCategory,
+			}),
+			Scroll = e("ScrollingFrame", {
+				Size = UDim2.new(1, 0, 1, -(mobile and 40 or 48)),
+				LayoutOrder = 2,
 				Selectable = false,
 				AutomaticCanvasSize = Enum.AutomaticSize.XY,
 				CanvasSize = UDim2.new(1, 0, 0, 0),
 				BackgroundTransparency = 1,
-				-- BackgroundColor3 = Color3.new(1, 0, 1),
 				ScrollBarThickness = 4,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
 			}, {
@@ -417,17 +507,8 @@ local function ShopPanel()
 					subTab = itemSubTab,
 					unackedUnlocks = unackedUnlocks,
 					selectingCategory = selectingCategory,
-					onSelectSubTab = setItemSubTab,
 					onSelectItem = setSelectedItem,
-					onClearUnlock = function(itemId)
-						if unackedUnlocks[itemId] then
-							setUnackedUnlocks(function(prevMap)
-								local nextMap = table.clone(prevMap)
-								nextMap[itemId] = nil
-								return nextMap
-							end)
-						end
-					end,
+					onClearUnlock = clearUnlock,
 				}),
 			}),
 		})
@@ -468,6 +549,9 @@ local function ShopPanel()
 					setTab = setTab,
 					tab = tab,
 					level = playerStats.Level,
+					redDots = {
+						item = hasUnackedItem,
+					},
 				}),
 				Content = content,
 			}),

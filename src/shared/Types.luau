@@ -425,7 +425,16 @@ export type IngredientConfig = {
 }
 
 -- Placeables Modules
-export type PlaceableCategory = "Architecture" | "Surface" | "Cashier" | "Station" | "Furniture" | "Decoration"
+export type PlaceableCategory =
+	"Wall"
+	| "Seat"
+	| "Floor"
+	| "Roof"
+	| "Surface"
+	| "Cashier"
+	| "Station"
+	| "Furniture"
+	| "Decoration"
 
 export type PlaceableConfig = {
 	Id: string,

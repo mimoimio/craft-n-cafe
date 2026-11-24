@@ -1,6 +1,7 @@
 -- Shared/ReactComponents/CustomerPrompts.luau
 --[[
-make just a small 'order taken' for one thats not player's.
+TODO:make just a small 'order taken' for one thats not player's.
+TODO:make the arrow bounce/waves
 ]]
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -156,6 +157,25 @@ local function CustomerPromptNode(props: {
 						-- ref = warn,
 					}),
 				}, props.Model) or nil,
+				BillboardArrow = props.Model and e("BillboardGui", {
+					Adornee = props.Model and props.Model.Parent and props.Model or nil,
+					Enabled = isServing or (visible and shown),
+					-- ref = warn,
+					-- Size = UDim2.fromOffset(200, 100),
+					Size = UDim2.fromScale(2, 1),
+					ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0), -- Floats safely above the customer model
+					AlwaysOnTop = true,
+				}, {
+					Arrow = e("ImageLabel", {
+						Image = "rbxassetid://80694194501420",
+						-- Size = UDim2.fromOffset(98, 54),
+						Size = UDim2.fromScale(1, 1),
+						-- AnchorPoint = Vector2.new(0.5, 1),
+						-- Position = UDim2.new(0.5, 0, 0.5, -40),
+						BackgroundTransparency = 1,
+						ZIndex = 2,
+					}),
+				}) or nil,
 
 				-- The Serving Indicator (Stays visible even if panels are open)
 				ServingBillboard = isServing and e("BillboardGui", {
