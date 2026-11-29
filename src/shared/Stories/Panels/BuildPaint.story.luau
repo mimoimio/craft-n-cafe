@@ -49,6 +49,7 @@ local function story(frame: Frame)
 		Customers = {},
 		Workers = {},
 		Cups = {},
+		DiscoveredDrinks = {},
 	})
 
 	-- 5. Initialize Client Controllers

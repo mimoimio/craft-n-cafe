@@ -163,7 +163,7 @@ local function CustomerPromptNode(props: {
 					-- ref = warn,
 					-- Size = UDim2.fromOffset(200, 100),
 					Size = UDim2.fromScale(2, 1),
-					ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0), -- Floats safely above the customer model
+					StudsOffsetWorldSpace = Vector3.new(0, 3, 0), -- Floats safely above the customer model
 					AlwaysOnTop = true,
 				}, {
 					Arrow = e("ImageLabel", {

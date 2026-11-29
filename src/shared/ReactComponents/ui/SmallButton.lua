@@ -51,6 +51,7 @@ local function SmallButton(props)
 
 	local buttonProps = {
 		ref = props.OnMount,
+		ClipsDescendants = props.ClipsDescendants,
 		[React.Change.AbsolutePosition] = props[React.Change.AbsolutePosition],
 		[React.Change.AbsoluteSize] = props[React.Change.AbsoluteSize],
 		LayoutOrder = props.LayoutOrder,

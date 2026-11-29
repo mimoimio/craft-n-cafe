@@ -5,18 +5,13 @@ local Reflex = require(ReplicatedStorage.Packages.Reflex)
 local Sift = require(ReplicatedStorage.Packages.Sift)
 local Types = require(ReplicatedStorage.Shared.Types)
 
-local Dictionary = Sift.Dictionary
-local Array = Sift.Array
-local Merge = Dictionary.merge
-local Set = Dictionary.set
-local RemoveKey = Dictionary.removeKey
+local Set = Sift.Dictionary.set
+local RemoveKey = Sift.Dictionary.removeKey
 
 -- /// TYPES ///
 type PlayerData = Types.PlayerData
 
 export type DiscoveredDrinksState = Types.DiscoveredDrinksState
-
-export type StatsActions = {}
 
 -- /// INITIALIZATION ///
 local initialState: DiscoveredDrinksState = {}
@@ -24,31 +19,26 @@ local initialState: DiscoveredDrinksState = {}
 -- /// REDUCERS ///
 local actions = {
 	startPlayerSession = function(state: DiscoveredDrinksState, playerId: string, data: PlayerData)
-		data.DiscoveredDrinks._Count = nil
-		return Set(state, playerId, data.DiscoveredDrinks)
+		local discoveredDrinks = table.clone(data.DiscoveredDrinks or { _Count = 0 })
+		discoveredDrinks._Count = discoveredDrinks._Count or 0
+		return Set(state, playerId, discoveredDrinks)
 	end,
-	endPlayerSession = function(state: DiscoveredDrinksState, playerId: string, data: PlayerData)
+	endPlayerSession = function(state: DiscoveredDrinksState, playerId: string)
 		return RemoveKey(state, playerId)
 	end,
-	pickUpDrinkFromMixer = function(state: DiscoveredDrinksState, playerId: string, payload: Types.PickUpPayload)
+	discoverDrink = function(state: DiscoveredDrinksState, playerId: string, payload: Types.DiscoverDrinkPayload)
 		local playersDiscoveredDrinks = state[playerId]
-		if not playersDiscoveredDrinks then
-			warn("discoveredDrinksSlice: pickUpDrinkFromMixer failed: not playersStats")
+		if not playersDiscoveredDrinks or not payload.drinkId then
 			return state
 		end
 
-		local variationId = payload.variationId or "none"
-
-		local drinksOfVariation = playersDiscoveredDrinks[variationId] or {}
-		local drink = drinksOfVariation[payload.drinkId]
-		if drink then
-			-- warn(`already unlocked {payload.drinkId}`)
+		if playersDiscoveredDrinks[payload.drinkId] == true then
 			return state
 		end
 
-		local newDrinksOfVariation = Set(drinksOfVariation, payload.drinkId, true)
-		local newDDs = Set(playersDiscoveredDrinks, variationId, newDrinksOfVariation)
-		return Set(state, playerId, newDDs)
+		local newDiscoveredDrinks = Set(playersDiscoveredDrinks, payload.drinkId, true) :: Types.DiscoveredDrinksEntity
+		newDiscoveredDrinks._Count = (playersDiscoveredDrinks._Count or 0) + 1
+		return Set(state, playerId, newDiscoveredDrinks)
 	end,
 }
 

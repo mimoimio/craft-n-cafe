@@ -90,6 +90,7 @@ local function ItemButton(props: {
 			AnchorPoint = Vector2.one * 0.5,
 			Position = UDim2.new(0.5, 0, 0.5, 0),
 			-- ImageColor3 = isSelected and Color3.new(0, 1, 0) or nil,
+			SliceCenter = Rect.new(50, 50, 137 - 50, 148 - 50),
 			Image = isSelected and "rbxassetid://92291108480114" or "rbxassetid://77002938843500",
 		}, { e("UIScale", { Scale = isSelected and 1.1 or 1 }) }),
 		e("ViewportFrame", {

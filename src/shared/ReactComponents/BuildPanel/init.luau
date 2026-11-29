@@ -460,8 +460,12 @@ local function BuildPanel()
 					end
 				end,
 				onOpenStore = function()
-					UIState.toggle("store")
+					-- UIState.toggle("store")
 				end,
+				-- onOpenStore = function()
+				-- 	-- UIState.toggle("store")
+
+				-- end,
 			}) or nil,
 
 			Toolbar = e(HStack, {
@@ -553,7 +557,7 @@ local function BuildPanel()
 					BackgroundColor3 = Color3.new(0.85, 0.85, 0.85),
 					LayoutOrder = 3,
 					[React.Event.Activated] = function()
-						playPaintSound("glass_004", 0.9)
+						-- playPaintSound("glass_004", 0.9)
 						UIState.selectBuildItem(nil)
 					end,
 					Padding = { All = UDim.new() },

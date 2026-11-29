@@ -103,6 +103,7 @@ export type PlayerData = {
 	Stats: StatsEntity,
 	Inventory: { [string]: number },
 	Ingredients: { [string]: number },
+	DiscoveredDrinks: DiscoveredDrinksEntity,
 	Customers: { CustomerEntity },
 	Plot: {},
 	Workers: { WorkerEntity },
@@ -111,6 +112,16 @@ export type PlayerData = {
 export type PlayerId = string
 export type VariationId = string
 export type DrinkId = string
+
+-- Discovered drinks are stored flat per player: a quick count plus drinkId -> true
+export type DiscoveredDrinksEntity = {
+	_Count: number,
+	[DrinkId]: boolean | number,
+}
+export type DiscoveredDrinksState = {
+	[PlayerId]: DiscoveredDrinksEntity,
+}
+
 export type InventoryState = {
 	[PlayerId]: {
 		[string]: number, -- e.g. ["Wall_Brick"] = 15
@@ -228,6 +239,9 @@ export type AddIngredientPayload = {
 	ingredient: string,
 	newDrinkId: string,
 	score: number,
+}
+export type DiscoverDrinkPayload = {
+	drinkId: DrinkId,
 }
 export type ServeCustomerPayload = {
 	customerUid: string,
@@ -373,6 +387,7 @@ export type CombinedActions = {
 	getCup: (playerId: PlayerId, workerUid: string?) -> (),
 	addIngredient: (playerId: PlayerId, payload: AddIngredientPayload) -> (),
 	trashCup: (playerId: string, payload: TrashCupPayload) -> (),
+	discoverDrink: (playerId: PlayerId, payload: DiscoverDrinkPayload) -> (),
 
 	-- Customers
 	spawnCustomer: (playerId: PlayerId, payload: SpawnCustomerPayload) -> (),

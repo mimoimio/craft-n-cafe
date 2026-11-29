@@ -14,7 +14,6 @@ local Grid = require(ReplicatedStorage.Shared.ReactComponents.ui.Grid)
 local SmallButton = require(ReplicatedStorage.Shared.ReactComponents.ui.SmallButton)
 local SmallText = require(ReplicatedStorage.Shared.ReactComponents.ui.SmallText)
 local GlobalState = require(ReplicatedStorage.Shared.producers.GlobalState)
-local VariationsConfig = require(ReplicatedStorage.Shared.Configs.VariationsConfig)
 local DailyConfig = require(ReplicatedStorage.Shared.Configs.DailyConfig)
 local UIState = require(ReplicatedStorage.Shared.producers.UIState)
 local useBreakpoint = require(ReplicatedStorage.Shared.Hooks.useBreakpoint)
@@ -223,27 +222,9 @@ local function DailyPanel(props: {
 	onClose: () -> (),
 })
 	local visible, setVisible = useState(false)
-	local variationId, setVariationId = useState("none")
-	local discoveredDrinks, setDiscoveredDrinks = useState(not player and { none = { espresso = true } } or nil)
-	local drinksOfVariation: { [string]: true } = discoveredDrinks and discoveredDrinks[variationId] or {}
 	local dailyInfo, setDailyInfo = useState(nil)
 	local xs, sm, md, lg, xl = useBreakpoint()
 	local mobile = xs or sm or md
-
-	useEffect(function()
-		local unsub = GlobalState:subscribe(function(state: any)
-			return state.DiscoveredDrinks[playerId]
-		end, function(dd)
-			setDiscoveredDrinks(dd)
-		end)
-
-		local state = GlobalState:getState()
-		local dd = state.DiscoveredDrinks[playerId]
-		if dd then
-			setDiscoveredDrinks(dd or {})
-		end
-		return unsub
-	end, {})
 
 	-- Subscribe to Daily State!
 	useEffect(function()

@@ -66,7 +66,8 @@ table.insert(UpgradesConfig.Array, cafeFameUpgrade)
 for _, ingConfig in ipairs(CoffeeModule.IngredientConfigs or {}) do
 	local upgradeId = "ingredient_" .. ingConfig.Id
 	local basePrice = math.max(ingConfig.Price or 5, 1)
-	local bonusPerLevel = math.max(math.ceil(basePrice * 0.25), 2)
+	local bonusPerLevel = 1
+	-- local bonusPerLevel = math.max(math.ceil(basePrice * 0.25), 2)
 
 	local ingUpgrade: UpgradeEntry = {
 		Id = upgradeId,
@@ -78,11 +79,10 @@ for _, ingConfig in ipairs(CoffeeModule.IngredientConfigs or {}) do
 		Description = function(level: number)
 			local totalBonus = level * bonusPerLevel
 			-- return `+${totalBonus} value per {ingConfig.DisplayName} used (Base: ${basePrice})`
-			return `{ingConfig.DisplayName} lvl {level}`
+			return `{ingConfig.DisplayName} lvl {level}\nbase: {basePrice} bonus per lvl: {bonusPerLevel}`
 		end,
 		GetCost = function(nextLevel: number)
-			return math.floor((basePrice * 100) * (2 ^ (nextLevel - 1)))
-			-- changed from 1.7 to 2
+			return math.floor((basePrice * 100) * (3 ^ (nextLevel - 1)))
 		end,
 		GetBonus = function(level: number)
 			return level * bonusPerLevel

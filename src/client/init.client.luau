@@ -1,4 +1,5 @@
 local CollectionService = game:GetService("CollectionService")
+local Sift = require(game.ReplicatedStorage.Packages.Sift)
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,12 +37,14 @@ game.ReplicatedStorage.Shared.Events.dispatch.OnClientEvent:Connect(function(act
 	local relevantActions = {}
 	for _, action in actions do
 		-- i worry not adding hydrate here may desync. but beforehydrate is up there, should i worry?
-		warn(`action.name:`, action.name)
 		if action.name == `__hydrate__` then
-			warn(`HYDRATE PLAYER "{playerId}". ARGUMENTS:`)
-			for i, arg in action.arguments do
-				warn(`{i}) `, arg)
-			end
+			-- table.concat(
+			-- 	Sift.Array.reduce(function(u, t, i)
+			-- 		table.insert(u, ``)
+			-- 		return u
+			-- 	end, { `HYDRATE PLAYER "{playerId}". ARGUMENTS:` }),
+			-- 	",\n"
+			-- )
 		end
 		if action.arguments[1] == playerId then
 			table.insert(relevantActions, action)

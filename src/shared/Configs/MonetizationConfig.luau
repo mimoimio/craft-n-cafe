@@ -101,6 +101,22 @@ local priceCache = {}
 local priceFetches = {}
 local priceListeners = {}
 
+local iconEntries: { [number]: any } = {}
+
+local function indexIconEntry(id: number?, entry: any)
+	if type(id) == "number" and id > 0 then
+		iconEntries[id] = entry
+	end
+end
+
+for _, product in ipairs(MonetizationConfig.CashProducts) do
+	indexIconEntry(product.ProductId, product)
+end
+indexIconEntry(MonetizationConfig.StarterProduct.ProductId, MonetizationConfig.StarterProduct)
+for _, pass in pairs(MonetizationConfig.GamePasses) do
+	indexIconEntry(pass.PassId, pass)
+end
+
 local function formatPrice(price: number): string
 	return `R$ {price}`
 end
@@ -126,6 +142,13 @@ local function fetchPrice(productId: number, infoType, fallbackPrice: number?)
 		local ok, info = pcall(function()
 			return MarketplaceService:GetProductInfoAsync(productId, infoType)
 		end)
+
+		if ok and info and type(info.IconImageAssetId) == "number" and info.IconImageAssetId > 0 then
+			local entry = iconEntries[productId]
+			if entry then
+				entry.Icon = "rbxassetid://" .. tostring(info.IconImageAssetId)
+			end
+		end
 
 		if ok and info and type(info.PriceInRobux) == "number" then
 			priceCache[cacheKey] = formatPrice(info.PriceInRobux)

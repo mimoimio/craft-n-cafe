@@ -14,6 +14,8 @@ local Signal = require(game.ReplicatedStorage.Packages.Signal)
 local ShopCycle = require(game.ReplicatedStorage.Shared.ShopCycle)
 local PlotConfig = require(game.ReplicatedStorage.Shared.Configs.PlotConfig)
 local PlaytestConfig = require(ReplicatedStorage.Shared.Configs.PlaytestConfig)
+local LeaderboardConfig = require(ReplicatedStorage.Shared.Configs.LeaderboardConfig)
+local LeaderboardService = require(script.Parent.LeaderboardService)
 
 type PlayerData = Types.PlayerData
 type Profile = ProfileStoreModule.Profile<PlayerData> -- Typed Profile object
@@ -54,6 +56,7 @@ local PROFILE_TEMPLATE: PlayerData = {
 	},
 	Cups = {},
 	Ingredients = {},
+	DiscoveredDrinks = { _Count = 0 },
 	Customers = {},
 	Workers = {},
 	PurchaseHistory = {},
@@ -218,8 +221,12 @@ function PlayerDataService.initialize()
 	-- Bind the shutdown function
 	game:BindToClose(OnShutdown)
 end
-
+type DispatchedAction = {
+	arguments: {},
+	name: string,
+}
 local broadcaster = Reflex.createBroadcaster({
+	-- hydrateRate = 1,
 	producers = {
 		GlobalState = GlobalState,
 	},
@@ -235,12 +242,12 @@ local broadcaster = Reflex.createBroadcaster({
 				filteredState[sliceName] = {
 					[playerId] = slice[playerId],
 				}
-				-- else -- adding these causes the game to break
-				-- 	slice[playerId] = {} -- adding these causes the game to break
+				-- else
+				-- 	slice[playerId] = {}
 			end
 		end
 
-		warn(`beforeHydrate ran for {player.Name} ({player.UserId}), filteredState:`, filteredState, `state`, state)
+		-- warn(`beforeHydrate ran for {player.Name} ({player.UserId}), filteredState:`, filteredState, `state`, state)
 		return filteredState
 		-- return state
 	end,
@@ -251,18 +258,21 @@ local broadcaster = Reflex.createBroadcaster({
 		local playerId = tostring(player.UserId)
 
 		local relevantActions = {}
-		for _, action in actions do
-			-- i worry not adding hydrate here may desync. but beforehydrate is up there, should i worry?
-			if action.name == `__hydrate__` then
-				warn("HYDRATE DISPATCHED")
-			end
-			if action.arguments[1] == playerId then
+		for _, action: DispatchedAction in actions :: { DispatchedAction } do
+			if action.arguments[1] == playerId or action.name == "__hydrate__" then
 				table.insert(relevantActions, action)
 			end
 		end
 
 		if #relevantActions > 0 then
 			Remotes.dispatch:FireClient(player, relevantActions)
+			-- warn(
+			-- 	"dispatching",
+			-- 	table.concat(Sift.Array.reduce(relevantActions, function(u, action: DispatchedAction, i)
+			-- 		table.insert(u, action.name)
+			-- 		return u
+			-- 	end, {}))
+			-- )
 		end
 	end,
 })
@@ -292,6 +302,15 @@ Remotes.start.OnServerEvent:Connect(function(player)
 		return
 	end
 	player:RequestStreamAroundAsync(Vector3.new())
+
+	-- If the saved profile is from a previous day (e.g. the session ended without
+	-- PlayerRemoving), flush those daily values to their correct store before
+	-- startPlayerSession zeroes the counters.
+	local savedDailyKey = profile.Data.Stats and profile.Data.Stats.DailyKey
+	if savedDailyKey and savedDailyKey ~= "" and savedDailyKey ~= LeaderboardConfig.GetDayKey() then
+		LeaderboardService.SyncStatsForDay(playerId, profile.Data.Stats, savedDailyKey, true)
+	end
+
 	GlobalState.startPlayerSession(playerId, profile.Data)
 
 	local unsubscribe = GlobalState:subscribe(function(state, prevData)

@@ -1,15 +1,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local React = require(ReplicatedStorage.Packages.React)
 local Promise = require(ReplicatedStorage.Packages.Promise)
 local ReactRoblox = require(ReplicatedStorage.Packages.ReactRoblox)
-local CoffeeConfigArray = require(ReplicatedStorage.Shared.Configs.CoffeeConfig)
 local CoffeeModule = require(ReplicatedStorage.Shared.CoffeeModule)
 local HStack = require(ReplicatedStorage.Shared.ReactComponents.ui.HStack)
-local VStack = require(ReplicatedStorage.Shared.ReactComponents.ui.VStack)
-local SmallButton = require(ReplicatedStorage.Shared.ReactComponents.ui.SmallButton)
-local GlobalState = require(ReplicatedStorage.Shared.producers.GlobalState)
-local VariationsConfig = require(ReplicatedStorage.Shared.Configs.VariationsConfig)
 local CafeTypes = require(ReplicatedStorage.Shared.CafeTypes)
 -- CoffeeModule.Config is the keyed lookup (by Id)
 local CoffeeConfig = CoffeeModule.Config
@@ -24,7 +18,6 @@ local RECIPES = CoffeeModule.Array
 local BG = Color3.fromRGB(25, 25, 30)
 local PANEL_BG = Color3.fromRGB(37, 37, 88)
 local ITEM_BG = Color3.fromRGB(255, 201, 150)
-local IsEdit = RunService:IsStudio() and not RunService:IsRunMode()
 local ITEM_SELECTED_BG = Color3.fromRGB(255, 252, 208)
 local ITEM_BG_LOCKED = Color3.fromRGB(148, 56, 33)
 local ITEM_BG_LOCKED_SELECTED = Color3.fromRGB(122, 87, 40)
@@ -114,41 +107,11 @@ local function RecipeGridItem(props: {
 	})
 end
 
-local variationOrder = {
-	"none",
-	"double",
-	"gold",
-	"diamond",
-	"starlight",
-	"hexed",
-}
-
--- local IsEdit = RunService:IsStudio() and not RunService:IsRunMode()
-
 local function RecipeWall(props: {
 	PlayerId: string,
 	CafeModel: CafeTypes.Cafe,
 })
 	local selected, setSelected = useState(RECIPES[1])
-	local variationId, setVariationId = useState("none")
-	local playerId = props.PlayerId
-	local discoveredDrinks, setDiscoveredDrinks = useState(IsEdit and { none = { espresso = true } } or nil)
-	local drinksOfVariation: { [string]: true } = discoveredDrinks and discoveredDrinks[variationId] or {}
-
-	useEffect(function()
-		local unsub = GlobalState:subscribe(function(state: GlobalState.GlobalState)
-			return state.DiscoveredDrinks[playerId]
-		end, function(dd)
-			setDiscoveredDrinks(dd)
-		end)
-
-		local state = GlobalState:getState()
-		local dd = state.DiscoveredDrinks[playerId]
-		if dd then
-			setDiscoveredDrinks(dd or {})
-		end
-		return unsub
-	end, {})
 
 	local gridItems = {
 		UIGridLayout = e("UIGridLayout", {
@@ -164,32 +127,9 @@ local function RecipeWall(props: {
 			PaddingBottom = UDim.new(0, 8),
 		}),
 	}
-	local count = 0
-	for drinkId, _ in drinksOfVariation do
-		count += 1
-	end
-	local locked = false
-	for i, variation in variationOrder do
-		locked = locked or drinksOfVariation[variation]
-		if not locked then
-			break
-		end
-	end
+	local count = #RECIPES
 
 	for i, config in ipairs(RECIPES) do
-		local discovered
-
-		if discoveredDrinks then
-			for i, vId in variationOrder do
-				if not discoveredDrinks[vId] then
-					continue
-				end
-				discovered = discoveredDrinks[vId][config.Id] and true or false
-				if discovered then
-					break
-				end
-			end
-		end
 		gridItems["item_" .. config.Id] = e(RecipeGridItem, {
 			config = config,
 			isSelected = selected and selected.Id == config.Id,
@@ -197,25 +137,9 @@ local function RecipeWall(props: {
 				setSelected(config)
 			end,
 			layoutOrder = i,
-			discovered = discovered,
+			discovered = true,
 		})
 	end
-	local bg = (if locked then ITEM_BG_LOCKED else Color3.new(0.980392, 0.341176, 0.145098))
-
-	-- local buttons = {}
-	-- for variationId, variation in VariationsConfig do
-	-- 	buttons[variationId] = e(SmallButton, {
-	-- 		LayoutOrder = variation.Multiplier,
-	-- 		OverlayText = variation.DisplayName,
-	-- 		BackgroundColor3 = variationId ~= "none" and variation.ColorPrimary
-	-- 			or Color3.new(0.768627, 0.549019, 0.549019),
-	-- 		Image = variation.Image,
-	-- 		[React.Event.Activated] = function()
-	-- 			setVariationId(variationId)
-	-- 		end,
-	-- 	})
-	-- end
-	local variation = VariationsConfig[variationId]
 
 	local adornee, setAdornee = useState(nil)
 	useEffect(function()
@@ -259,8 +183,7 @@ local function RecipeWall(props: {
 					BackgroundColor3 = PANEL_BG,
 					BackgroundTransparency = 1,
 					Image = "rbxassetid://127657596958436",
-					ImageColor3 = variation and variation.VariationId ~= "none" and variation.ColorPrimary
-						or Color3.new(0.768627, 0.549019, 0.549019),
+					ImageColor3 = Color3.new(0.768627, 0.549019, 0.549019),
 					ScaleType = Enum.ScaleType.Slice,
 					SliceCenter = Rect.new(8, 8, 92, 92),
 					BorderSizePixel = 0,

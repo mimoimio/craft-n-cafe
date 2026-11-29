@@ -248,4 +248,5 @@ function ParticleController.getManaged(): { { instance: Instance, rate: number }
 	return list
 end
 
-return ParticleController
+-- return ParticleController
+return {}

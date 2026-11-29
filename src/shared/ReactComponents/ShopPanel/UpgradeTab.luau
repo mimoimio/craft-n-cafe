@@ -1,6 +1,7 @@
 -- Shared/ReactComponents/ShopPanel/UpgradeTab.luau
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
+local Mionum = require(ReplicatedStorage.Packages.Mionum)
 
 local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -32,14 +33,14 @@ local function UpgradeTab(props: { plotState: any, playerStats: any, amount: { [
 		if nextTier then
 			local canAfford = props.playerStats.Cash >= nextTier.Cost
 			local levelMet = props.playerStats.Level >= nextTier.UnlockLevel
-			local statusText = `(${nextTier.Cost})`
+			local statusText = `(${Mionum.new(nextTier.Cost):toString()})`
 			local bgColor = Color3.new(0.8, 0.6, 0.1)
 
 			if not levelMet then
 				statusText = `(Unlocks Lvl {nextTier.UnlockLevel})`
 				bgColor = Color3.new(0.4, 0.4, 0.4)
 			elseif not canAfford then
-				statusText = `(${nextTier.Cost} - Not Enough Cash)`
+				statusText = `(${Mionum.new(nextTier.Cost):toString()} - Not Enough Cash)`
 				bgColor = Color3.new(0.6, 0.2, 0.2)
 			end
 
@@ -112,7 +113,7 @@ local function UpgradeTab(props: { plotState: any, playerStats: any, amount: { [
 				local canBuy = levelMet and ownsStation and canAfford and not isMaxed
 
 				local bgColor = Color3.new(0.2, 0.65, 0.3)
-				local actionLabel = `${cost}`
+				local actionLabel = `${cost and Mionum.new(cost):toString()}`
 				local image = "rbxassetid://76169596898587"
 
 				if isMaxed then
@@ -127,7 +128,7 @@ local function UpgradeTab(props: { plotState: any, playerStats: any, amount: { [
 					actionLabel = `Buy {stationName} first`
 				elseif not canAfford then
 					bgColor = Color3.new(0.65, 0.25, 0.25)
-					actionLabel = `${cost}`
+					actionLabel = `${cost and Mionum.new(cost):toString()}`
 				end
 
 				-- starting from level 0 seems much more reasonable, cuz at first all upgrades are nil, default to 0.

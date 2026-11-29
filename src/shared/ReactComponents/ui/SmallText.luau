@@ -36,6 +36,7 @@ local SmallText = function(props)
 		RichText = props.RichText,
 		ref = props.OnMount,
 		Active = props.Active,
+		ClipsDescendants = props.ClipsDescendants,
 		Visible = props.Visible,
 	}, children)
 end

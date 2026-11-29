@@ -5,6 +5,13 @@ LeaderboardConfig.CacheSeconds = 60
 LeaderboardConfig.PageSize = 100
 LeaderboardConfig.DisplayCount = 10
 
+LeaderboardConfig.Physical = {
+	Attribute = "LeaderboardBoardId",
+	RefreshSeconds = 60,
+	ThumbnailFallback = "rbxassetid://124229005620731",
+	TitleColor = Color3.fromRGB(90, 205, 255),
+}
+
 LeaderboardConfig.Boards = {
 	PerfectCups = {
 		DisplayName = "Perfect Cups",

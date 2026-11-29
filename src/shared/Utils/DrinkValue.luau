@@ -13,6 +13,7 @@ export type DrinkValueResult = {
 	BaseCash: number,
 	Complexity: number,
 	CashMultiplier: number,
+	DiscoveryMultiplier: number,
 	Quality: number,
 	IngredientCount: number,
 	DrinkConfig: any?,
@@ -21,7 +22,8 @@ export type DrinkValueResult = {
 function DrinkValue.Calculate(
 	cup: { drinkId: string?, score: number?, status: number? }?,
 	upgrades: { [string]: number }?,
-	ownedPasses: { [string]: boolean }?
+	ownedPasses: { [string]: boolean }?,
+	discoveredCount: number?
 ): DrinkValueResult
 	local drinkId = cup and cup.drinkId
 	local drinkConfig = drinkId and drinkId ~= "none" and CoffeeModule.Config[drinkId] or nil
@@ -33,6 +35,7 @@ function DrinkValue.Calculate(
 			BaseCash = 0,
 			Complexity = 1,
 			CashMultiplier = 1,
+			DiscoveryMultiplier = 1,
 			Quality = 1,
 			IngredientCount = 1,
 			DrinkConfig = nil,
@@ -44,7 +47,8 @@ function DrinkValue.Calculate(
 	local boostedPrice = UpgradesConfig.CalculateDrinkPrice(drinkId, upgrades)
 	local baseCash = boostedPrice * (cup.score or 0) // ingredientCount
 	local cashMultiplier = MonetizationConfig.GetCashMultiplier(ownedPasses)
-	local cash = math.floor(baseCash * complexity * cashMultiplier)
+	local discoveryMultiplier = 1 + 0.05 * math.max(0, discoveredCount or 0)
+	local cash = math.floor(baseCash * complexity * cashMultiplier * discoveryMultiplier)
 	local quality = cup.status or 1
 	local exp = math.max(1, math.floor(quality * complexity))
 
@@ -54,6 +58,7 @@ function DrinkValue.Calculate(
 		BaseCash = baseCash,
 		Complexity = complexity,
 		CashMultiplier = cashMultiplier,
+		DiscoveryMultiplier = discoveryMultiplier,
 		Quality = quality,
 		IngredientCount = ingredientCount,
 		DrinkConfig = drinkConfig,

@@ -33,7 +33,6 @@ local StatsService = require(ServerScriptService.Server.Services.StatsService)
 
 local playersPlotString
 
-
 local AppWrapper = function()
 	return e(React.Fragment, nil, {
 		e(require(ReplicatedStorage.Shared.ReactComponents.CustomersOrder)),
@@ -80,6 +79,7 @@ local function story(frame: Frame)
 		Customers = {},
 		Workers = {},
 		Cups = {},
+		DiscoveredDrinks = {},
 	})
 
 	-- 2. Mock EXP Loop

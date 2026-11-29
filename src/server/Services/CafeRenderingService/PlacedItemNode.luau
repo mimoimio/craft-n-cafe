@@ -52,6 +52,10 @@ local function PlacedItemNode(props: {
 		end
 
 		local clone = prefab:Clone()
+		local hitbox = clone:FindFirstChild("Hitbox")
+		if hitbox then
+			hitbox.CanCollide = false
+		end
 		local primary = clone.PrimaryPart or clone:FindFirstChildWhichIsA("BasePart")
 		local pp = clone:FindFirstChild("ProximityPrompt")
 		if pp then

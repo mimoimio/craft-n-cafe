@@ -1,5 +1,6 @@
 -- Shared/ReactComponents/BuildPanel/CategoryRow.luau
 local GuiService = game:GetService("GuiService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -13,6 +14,7 @@ local PlacementController = require(ReplicatedStorage.Shared.Controllers.Placeme
 local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
 local PaintConfig = require(ReplicatedStorage.Shared.Configs.PaintConfig)
 local Types = require(ReplicatedStorage.Shared.Types)
+local useToast = require(ReplicatedStorage.Shared.ReactComponents.Toasts).useToast
 local BuildersIcon = require(ReplicatedStorage.Shared.Utils.BuildersIcon)
 
 local Primitives = ReplicatedStorage.Shared.ReactComponents.ui
@@ -23,12 +25,14 @@ local SmallButton = require(Primitives.SmallButton)
 local SmallText = require(Primitives.SmallText)
 local Padding = require(Primitives.Padding)
 local SoundController = require(ReplicatedStorage.Shared.Controllers.SoundController)
+local MonetizationConfig = require(ReplicatedStorage.Shared.Configs.MonetizationConfig)
 
 local e = React.createElement
 local useState = React.useState
 local useEffect = React.useEffect
 local DOWN_ICON = BuildersIcon["chevron-large-down"]
-
+local player = Players.LocalPlayer
+local playerId = player and tostring(player.UserId)
 local function getContrastText(color: Color3): Color3
 	local luminance = (color.R * 0.299) + (color.G * 0.587) + (color.B * 0.114)
 	return luminance > 0.55 and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
@@ -37,6 +41,14 @@ local function playPaintSound(name: string, speed: number?)
 	SoundController.Sound(name, {
 		PlaybackSpeed = speed or 1,
 	})
+end
+local function promptPaintBuy(productId: number)
+	if not player or not MonetizationConfig.IsConfigured(2064029158) then
+		return
+	end
+
+	-- Remotes.LogShopFunnel:FireServer(2)
+	MarketplaceService:PromptGamePassPurchase(player, 2064029158)
 end
 
 local function prettySwatchName(name: string?): string
@@ -112,6 +124,7 @@ local function PaintDock(props: {
 	local rounded = false
 	local freeSwatchButtons = {}
 	local premiumSwatchButtons = {}
+	local toast = useToast()
 	freeSwatchButtons.Default = e(SmallButton, {
 		Size = UDim2.fromOffset(cellSize, cellSize),
 		AutomaticSize = Enum.AutomaticSize.None,
@@ -161,7 +174,9 @@ local function PaintDock(props: {
 			[React.Event.Activated] = function()
 				if locked then
 					playPaintSound("bottle_pop_2", 0.72)
-					props.onOpenStore()
+					-- props.onOpenStore()
+					promptPaintBuy()
+					toast.open("Premium Colors not owned")
 					return
 				end
 				selectColor(name)

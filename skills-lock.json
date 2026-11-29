@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "skills": {
+    "game-unity": {
+      "source": "fcsouza/agent-skills",
+      "commit": "ccf5340fafef32a3c882ad63af2f5184fd2a8651",
+      "sourceType": "github",
+      "skillPath": "skills/game-unity/SKILL.md",
+      "computedHash": "6404573e2242b0e926c2a754f13c76a474715351e893d85241a01695403aa631"
+    },
+    "unity-cli": {
+      "source": "Unity-Technologies/skills",
+      "commit": "8974588c0d76745c7eb9bee530b4053451bfc1aa",
+      "sourceType": "github",
+      "skillPath": "skills/unity-cli/SKILL.md",
+      "computedHash": "9377c36a5f5e5aebeeae8d761fe58ece84e73d2c7467e4f2906471624f01275b"
+    },
+    "unity-pipeline": {
+      "source": "Unity-Technologies/skills",
+      "commit": "8974588c0d76745c7eb9bee530b4053451bfc1aa",
+      "sourceType": "github",
+      "skillPath": "skills/unity-pipeline/SKILL.md",
+      "computedHash": "380042a9df4c2f2f156c97ee88774ea481c2216e235f4aa95c2995fb3c9cbbde"
+    }
+  }
+}

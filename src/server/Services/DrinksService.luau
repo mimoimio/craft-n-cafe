@@ -85,6 +85,9 @@ function DrinksService.AddIngredient(
 		workerUid = workerUid,
 	})
 
+	if workerUid == "player" then
+		GlobalState.discoverDrink(playerId, { drinkId = result.Id })
+	end
 	return score
 end
 

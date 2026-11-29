@@ -191,7 +191,7 @@ local function SettingsPanel(props: {
 					ScaleType = Enum.ScaleType.Slice,
 					SliceCenter = Rect.new(50, 50, 54, 57),
 					Rounded = false,
-					LayoutOrder = 3,
+					LayoutOrder = 1,
 					[React.Event.Activated] = function()
 						Remotes.ToggleCafeOpen:FireServer()
 					end,

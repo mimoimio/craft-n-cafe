@@ -14,6 +14,7 @@ local InputAdapter = require(ReplicatedStorage.Shared.Controllers.InputAdapter)
 local PlacementVisualizer = require(script.Parent.Parent.PlacementVisualizer)
 local PaintUtil = require(ReplicatedStorage.Shared.Utils.PaintUtil)
 local PlacementConfig = require(script.Parent.Parent.Configs.PlacementConfig)
+local SoundController = require(ReplicatedStorage.Shared.Controllers.SoundController)
 
 local self = {}
 
@@ -355,6 +356,7 @@ function self:placeItem(cursorWorldPos: Vector3)
 			return false
 		end
 
+		SoundController.Sound("bottle_pop_2")
 		Remotes.PlaceItem:FireServer({
 			itemId = self.currentItemId,
 			placementType = "Free",
@@ -382,6 +384,7 @@ function self:placeItem(cursorWorldPos: Vector3)
 		local gridX, gridZ = Grid.clampToGrid(resolvedItemType, rawGridX, rawGridZ, width, length, plotSize)
 
 		if Grid.isAreaFree(plotState, resolvedItemType, gridX, gridZ, width, length) then
+			SoundController.Sound("bottle_pop_2")
 			Remotes.PlaceItem:FireServer({
 				itemId = self.currentItemId,
 				placementType = "Grid",
@@ -428,11 +431,13 @@ function self:attemptPaintAtCursor()
 	local hoveredUuid = InputAdapter.getHoveredItemUuid(baseModel)
 
 	if hoveredUuid then
+		SoundController.Sound("bottle_pop_2")
 		Remotes.PaintItem:FireServer({
 			uuid = hoveredUuid,
 			primaryColor = self.primaryColor,
 			secondaryColor = self.secondaryColor,
 		})
+
 		return true
 	end
 	return false
@@ -442,6 +447,7 @@ function self:destroyItem(uuid: string)
 	if not self.initialized then
 		return
 	end
+	SoundController.Sound("bottle_pop_2")
 	Remotes.DestroyItem:FireServer(uuid)
 	return true
 end

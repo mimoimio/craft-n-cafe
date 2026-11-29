@@ -12,6 +12,7 @@ local LevelConfig = require(ReplicatedStorage.Shared.Configs.LevelConfig)
 local PatienceUtil = require(ReplicatedStorage.Shared.Utils.PatienceUtil)
 local Types = require(ReplicatedStorage.Shared.Types)
 local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
+local LeaderboardService = require(script.Parent.LeaderboardService)
 
 local SPAWN_INTERVAL = 1
 local MAX_WAITING_TIME = PatienceUtil.MAX_WAITING_TIME
@@ -140,7 +141,10 @@ function CustomersService.ServeCustomer(player: Player?, uid: string, workerUid:
 	end
 
 	if cup.drinkId == found.order then
-		local drinkValue = DrinkValue.Calculate(cup, playersStats.Upgrades, playersStats.OwnedGamePasses)
+		local playersDiscoveredDrinks = state.DiscoveredDrinks[playerId]
+		local discoveredCount = playersDiscoveredDrinks and playersDiscoveredDrinks._Count or 0
+		local drinkValue =
+			DrinkValue.Calculate(cup, playersStats.Upgrades, playersStats.OwnedGamePasses, discoveredCount)
 		local cashReward = drinkValue.Cash
 		local exp = playersStats.EXP + drinkValue.EXP
 		local level = LevelConfig.GetLevel(exp)
@@ -184,6 +188,14 @@ function CustomersService.ServeCustomer(player: Player?, uid: string, workerUid:
 			chosenSeatUuid = availableSeats[math.random(1, #availableSeats)]
 		end
 
+		local dayKey = os.date("!%Y-%m-%d")
+
+		-- If this serve starts a new day, flush the old day's values to its own
+		-- store before the reducer zeroes the daily counters.
+		if playersStats.DailyKey ~= dayKey and playersStats.DailyKey ~= "" then
+			LeaderboardService.SyncStatsForDay(playerId, playersStats, playersStats.DailyKey, true)
+		end
+
 		GlobalState.serveCustomer(playerId, {
 			customerUid = uid,
 			cash = cashReward,
@@ -193,7 +205,7 @@ function CustomersService.ServeCustomer(player: Player?, uid: string, workerUid:
 			workerUid = workerUid,
 			targetSeatUuid = chosenSeatUuid,
 			perfectCup = cup.status == 3,
-			dayKey = os.date("!%Y-%m-%d"),
+			dayKey = dayKey,
 		})
 	elseif cup.drinkId ~= found.order then
 		GlobalState.wrongOrder(playerId, {
@@ -436,7 +448,7 @@ function CustomersService.initialize()
 
 					local lastSpawn = lastSpawnTimes[playerId] or 0
 					local randomInterval = (
-						SPAWN_INTERVAL - (rng:NextNumber() * rng:NextNumber() * rng:NextNumber() * 8) // 1
+						SPAWN_INTERVAL - (rng:NextNumber() * rng:NextNumber() * rng:NextNumber() * 30) // 1
 					)
 
 					if now - lastSpawn >= randomInterval and playerStats.CafeOpen then

@@ -78,6 +78,7 @@ local function story(frame: Frame)
 		Customers = {},
 		Workers = {},
 		Cups = {},
+		DiscoveredDrinks = {},
 	})
 
 	Remotes.SubmitReport.OnServerInvoke = function(...)

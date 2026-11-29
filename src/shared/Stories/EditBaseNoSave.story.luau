@@ -217,6 +217,7 @@ local function story(frame: Frame)
 		Customers = {},
 		Workers = {},
 		Cups = {},
+		DiscoveredDrinks = {},
 	})
 	for i = 1, 5 do
 		GlobalState.startPlayerSession(tostring(i), {

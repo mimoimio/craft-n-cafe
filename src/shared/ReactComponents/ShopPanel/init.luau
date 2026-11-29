@@ -420,10 +420,10 @@ local function ShopPanel()
 			LayoutOrder = 4,
 			HorizontalFlex = Enum.UIFlexAlignment.Fill,
 			VerticalFlex = Enum.UIFlexAlignment.Fill,
+			Spacing = UDim.new(0, 8),
 			BackgroundImage = "rbxassetid://99700456312840",
 			SliceCenter = Rect.new(8, 8, 92, 92),
 			ScaleType = Enum.ScaleType.Slice,
-			Spacing = UDim.new(0, 8),
 		}, {
 			SubTabs = e(UpgradeSubTabs.Component, {
 				subTab = upgradeSubTab,
@@ -480,6 +480,9 @@ local function ShopPanel()
 			HorizontalFlex = Enum.UIFlexAlignment.Fill,
 			VerticalFlex = Enum.UIFlexAlignment.Fill,
 			Spacing = UDim.new(0, 8),
+			BackgroundImage = "rbxassetid://99700456312840",
+			SliceCenter = Rect.new(8, 8, 92, 92),
+			ScaleType = Enum.ScaleType.Slice,
 		}, {
 			SubTabs = e(ItemSubTabs, {
 				mobile = mobile,

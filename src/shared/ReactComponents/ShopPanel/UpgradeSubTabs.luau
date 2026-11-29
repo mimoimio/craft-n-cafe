@@ -67,6 +67,7 @@ function UpgradeSubTabs.Component(props: {
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalFlex = Enum.UIFlexAlignment.None,
 		Padding = { All = UDim.new(0, 0) },
+		-- BackgroundTransparency = 0,
 	}, subTabButtons)
 end
 

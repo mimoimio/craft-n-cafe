@@ -84,6 +84,7 @@ local function story(frame: Frame)
 		Customers = {},
 		Workers = {},
 		Cups = {},
+		DiscoveredDrinks = {},
 	})
 
 	local root = ReactRoblox.createRoot(frame)

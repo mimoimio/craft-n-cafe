@@ -292,7 +292,7 @@ local AppWrapper = function()
 			}),
 			e(SmallButton, {
 				[React.Event.Activated] = function()
-					GlobalState.grantCash("MockUser", {Cash=1000,Source = "Son"})
+					GlobalState.grantCash("MockUser", { Cash = 1000, Source = "Son" })
 				end,
 
 				Text = "completetu",
@@ -327,6 +327,7 @@ local function story(frame: Frame)
 		Customers = {},
 		Workers = {},
 		Cups = {},
+		DiscoveredDrinks = {},
 	})
 
 	-- 2. Mock EXP Loop

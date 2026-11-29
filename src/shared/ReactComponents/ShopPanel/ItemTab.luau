@@ -74,18 +74,18 @@ local function StationsItemButton(props: {
 		LayoutOrder = props.LayoutOrder,
 		Padding = { All = UDim.new() },
 		-- Image = "rbxassetid://76169596898587",
+		-- SliceCenter = Rect.new(8, 8, 92, 92),
 
 		Rounded = false,
 		BackgroundTransparency = 1,
+		Image = "rbxassetid://90029908240504",
 		ScaleType = Enum.ScaleType.Stretch,
-		-- SliceCenter = Rect.new(8, 8, 92, 92),
 		Visible = props.Visible,
 		OnMount = props.OnMount,
 		Selectable = props.selectingCategory and props.selectingCategory:map(function(is)
 			return not is
 		end) or nil,
 		-- Image = isSelected and "rbxassetid://79718487292366" or "rbxassetid://127798397798290",
-		Image = "rbxassetid://90029908240504",
 	}, {
 		stroke = e("UIStroke", { Thickness = isSelected and 2 or 0 }),
 		-- Make reddot cleared when GuiService.SelectedObject == this.
@@ -196,9 +196,9 @@ local function ItemTab(props: {
 		VerticalFlex = "None",
 		Spacing = UDim.new(0, 8),
 		BackgroundTransparency = 1,
-		BackgroundImage = "rbxassetid://99700456312840",
-		SliceCenter = Rect.new(8, 8, 92, 92),
-		ScaleType = Enum.ScaleType.Slice,
+		-- BackgroundImage = "rbxassetid://99700456312840",
+		-- SliceCenter = Rect.new(8, 8, 92, 92),
+		-- ScaleType = Enum.ScaleType.Slice,
 		Padding = { All = UDim.new(0, 4) },
 	}, {
 		Items = e(HStack, {

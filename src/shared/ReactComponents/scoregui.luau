@@ -40,12 +40,13 @@ local function Star(props: {
 		Size = scoreBinding:map(function(s)
 			local step = 1.2
 			local progress = math.clamp((s - (props.scoreNumber - 1) * step) / step, 0, 1)
-			return UDim2.new(0, 0, 0, 0):Lerp(UDim2.new(0.8, 0, 0.8, 0), progress)
+			return UDim2.new(0, 0, 0, 0):Lerp(UDim2.new(1.5, 0, 1.5, 0), progress)
 		end),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://72922560207847",
+		Image = "rbxassetid://71458718634620",
+		-- Image = "rbxassetid://72922560207847",
 	})
 end
 return function(props: {
@@ -60,7 +61,7 @@ return function(props: {
 	local status = props.cup and props.cup.status
 
 	useEffect(function()
-		warn('mounted')
+		warn("mounted")
 	end, {})
 	useEffect(function()
 		if not status then

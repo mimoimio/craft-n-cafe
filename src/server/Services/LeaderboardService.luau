@@ -26,10 +26,10 @@ local function getStats(playerId: string)
 	return state.Stats and state.Stats[playerId]
 end
 
-local function getStore(board): OrderedDataStore?
+local function getStore(board, dayKey: string?): OrderedDataStore?
 	local ok, store = pcall(function()
 		if board.Daily then
-			return DataStoreService:GetOrderedDataStore(`{board.StoreBase}_{LeaderboardConfig.GetDayKey()}`)
+			return DataStoreService:GetOrderedDataStore(`{board.StoreBase}_{dayKey or LeaderboardConfig.GetDayKey()}`)
 		end
 		return DataStoreService:GetOrderedDataStore(board.StoreBase)
 	end)
@@ -78,7 +78,6 @@ local function getEntryUserId(board, key: string): string?
 
 	return key
 end
-
 local function buildEntries(board, page): { any }
 	local entries = {}
 
@@ -131,18 +130,16 @@ local function findYou(entries, playerId: string, fallbackValue: number)
 	}
 end
 
-function LeaderboardService.SyncDailyPlayer(player: Player)
-	local playerId = tostring(player.UserId)
-	local stats = getStats(playerId)
-	if not stats then
+-- Captures the daily values synchronously (so a subsequent stat reset can't race
+-- the write), then writes them to the store belonging to `dayKey`.
+-- `defer` runs the DataStore writes on a new thread so hot paths (serving a
+-- customer, joining) aren't blocked by a yield.
+function LeaderboardService.SyncStatsForDay(playerId: string, stats, dayKey: string?, defer: boolean?)
+	if not stats or not dayKey or dayKey == "" then
 		return
 	end
 
-	local todayKey = LeaderboardConfig.GetDayKey()
-	if stats.DailyKey ~= todayKey then
-		return
-	end
-
+	local pending = {}
 	for boardId, board in pairs(LeaderboardConfig.Boards) do
 		if not board.Daily or not board.StatKey then
 			continue
@@ -153,19 +150,119 @@ function LeaderboardService.SyncDailyPlayer(player: Player)
 			continue
 		end
 
-		local store = getStore(board)
-		if not store then
-			continue
-		end
+		table.insert(pending, { boardId = boardId, board = board, value = value })
+	end
 
-		local ok, err = pcall(function()
-			store:SetAsync(playerId, value)
-		end)
+	if #pending == 0 then
+		return
+	end
 
-		if not ok then
-			warnOnce(`sync:{boardId}`, `failed to sync {boardId} for {playerId}: {err}`)
+	local function write()
+		for _, entry in ipairs(pending) do
+			local store = getStore(entry.board, dayKey)
+			if not store then
+				continue
+			end
+
+			local ok, err = pcall(function()
+				store:SetAsync(playerId, entry.value)
+			end)
+
+			if not ok then
+				warnOnce(`sync:{entry.boardId}`, `failed to sync {entry.boardId} for {playerId}: {err}`)
+			end
 		end
 	end
+
+	if defer then
+		task.spawn(write)
+	else
+		write()
+	end
+end
+
+function LeaderboardService.SyncDailyPlayer(player: Player)
+	local playerId = tostring(player.UserId)
+	local stats = getStats(playerId)
+	if not stats then
+		return
+	end
+
+	-- Always write to the store matching the stats' own day. After UTC midnight
+	-- a still-online player keeps DailyKey = yesterday until their counters roll,
+	-- so this keeps flushing their final values into yesterday's store.
+	local dayKey = stats.DailyKey
+	if not dayKey or dayKey == "" then
+		dayKey = LeaderboardConfig.GetDayKey()
+	end
+
+	LeaderboardService.SyncStatsForDay(playerId, stats, dayKey, false)
+end
+
+local function fetchEntries(boardId: string, board): (boolean, { any }?)
+	local todayKey = LeaderboardConfig.GetDayKey()
+	local cacheKey = if board.Daily then `{boardId}:{todayKey}` else boardId
+	local cache = LeaderboardService._cache[cacheKey]
+	local entries = cache and cache.Entries or nil
+
+	if entries and workspace:GetServerTimeNow() - cache.At <= LeaderboardConfig.CacheSeconds then
+		return true, entries
+	end
+
+	local store = getStore(board)
+	local ok = false
+
+	if store then
+		ok, entries = pcall(function()
+			local page = store:GetSortedAsync(false, LeaderboardConfig.PageSize):GetCurrentPage()
+			return buildEntries(board, page)
+		end)
+	end
+
+	if not ok or not entries then
+		warnOnce(`fetch:{boardId}`, `failed to fetch {boardId}`)
+		return false, nil
+	end
+
+	LeaderboardService._cache[cacheKey] = {
+		At = workspace:GetServerTimeNow(),
+		Entries = entries,
+	}
+
+	return true, entries
+end
+
+function LeaderboardService.GetEntries(boardId: string)
+	local board = LeaderboardConfig.GetBoard(boardId)
+	if not board then
+		return {
+			BoardId = boardId,
+			DisplayName = "Unknown",
+			Available = false,
+			Entries = {},
+		}
+	end
+
+	local ok, entries = fetchEntries(boardId, board)
+	if not ok or not entries then
+		return {
+			BoardId = boardId,
+			DisplayName = board.DisplayName,
+			Daily = board.Daily,
+			ValueSuffix = board.ValueSuffix,
+			Available = false,
+			Entries = {},
+		}
+	end
+
+	return {
+		BoardId = boardId,
+		DisplayName = board.DisplayName,
+		Daily = board.Daily,
+		ValueSuffix = board.ValueSuffix,
+		Available = true,
+		Entries = decorateEntries(entries),
+	}
 end
 
 function LeaderboardService.FetchBoard(player: Player, boardId: string)
@@ -182,37 +279,16 @@ function LeaderboardService.FetchBoard(player: Player, boardId: string)
 
 	local playerId = tostring(player.UserId)
 	local stats = getStats(playerId) or {}
-	local todayKey = LeaderboardConfig.GetDayKey()
-	local cacheKey = if board.Daily then `{boardId}:{todayKey}` else boardId
-	local cache = LeaderboardService._cache[cacheKey]
-	local entries = cache and cache.Entries or nil
+	local ok, entries = fetchEntries(boardId, board)
 
-	if not entries or workspace:GetServerTimeNow() - cache.At > LeaderboardConfig.CacheSeconds then
-		local store = getStore(board)
-		local ok = false
-
-		if store then
-			ok, entries = pcall(function()
-				local page = store:GetSortedAsync(false, LeaderboardConfig.PageSize):GetCurrentPage()
-				return buildEntries(board, page)
-			end)
-		end
-
-		if not ok or not entries then
-			warnOnce(`fetch:{boardId}`, `failed to fetch {boardId}`)
-			return {
-				BoardId = boardId,
-				DisplayName = board.DisplayName,
-				Daily = board.Daily,
-				Available = false,
-				Entries = {},
-				You = nil,
-			}
-		end
-
-		LeaderboardService._cache[cacheKey] = {
-			At = workspace:GetServerTimeNow(),
-			Entries = entries,
+	if not ok or not entries then
+		return {
+			BoardId = boardId,
+			DisplayName = board.DisplayName,
+			Daily = board.Daily,
+			Available = false,
+			Entries = {},
+			You = nil,
 		}
 	end
 
@@ -295,3 +371,41 @@ function LeaderboardService.cleanup()
 end
 
 return LeaderboardService
+--[[-- clear board
+local page = game.DataStoreService:GetOrderedDataStore("TopTimePlayed"):GetSortedAsync(true, 50):GetCurrentPage()
+warn('page',page)
+local function getEntryUserId(board, key: string): string?
+	if board.KeyPrefix then
+		if string.sub(key, 1, #board.KeyPrefix) ~= board.KeyPrefix then
+			return nil
+		end
+		return string.sub(key, #board.KeyPrefix + 1)
+	end
+
+	return key
+end
+local function buildEntries(board, page): { any }
+	local entries = {}
+
+	for rank, data in ipairs(page) do
+		local userId = getEntryUserId(board, tostring(data.key))
+		if userId and tonumber(userId) then
+			table.insert(entries, {
+				Rank = rank,
+				UserId = userId,
+				Value = math.floor(tonumber(data.value) or 0),
+			})
+		end
+	end
+
+	return entries
+end
+
+warn(buildEntries({},page))
+local page = game.DataStoreService:GetOrderedDataStore("TopTimePlayed"):RemoveAsync("TimePlayed5470482596")
+local page = game.DataStoreService:GetOrderedDataStore("TopTimePlayed"):RemoveAsync("TimePlayed6131988185")
+local page = game.DataStoreService:GetOrderedDataStore("TopTimePlayed"):RemoveAsync("TimePlayed-1")
+local page = game.DataStoreService:GetOrderedDataStore("TopTimePlayed"):RemoveAsync("TimePlayed-2")
+local page = game.DataStoreService:GetOrderedDataStore("TopTimePlayed"):RemoveAsync("TimePlayed5470482596")
+
+]]

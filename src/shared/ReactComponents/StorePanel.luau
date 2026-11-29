@@ -33,6 +33,7 @@ local function StoreCard(props: {
 	ActionText: string,
 	ActionDisabled: boolean?,
 	AccentColor: Color3?,
+	Icon: string?,
 	LayoutOrder: number,
 	OnAction: (() -> ())?,
 	children: { [string]: any }?,
@@ -100,21 +101,41 @@ local function StoreCard(props: {
 		end
 	end
 
-	return e(VStack, {
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
+	-- warn("mobile", props.mobile)
+	return e(HStack, {
+		Size = UDim2.new(1, 0, 0, props.mobile and 160 or 200),
+		AutomaticSize = Enum.AutomaticSize.None,
 		HorizontalAlignment = Enum.HorizontalAlignment.Left,
 		HorizontalFlex = "None",
 		VerticalFlex = "None",
 		Spacing = UDim.new(0, 6),
-		Padding = { All = UDim.new(0, 12) },
 		BackgroundColor3 = Color3.fromRGB(30, 28, 34),
 		-- BackgroundTransparency = 0.15,
 		BackgroundImage = "rbxassetid://76169596898587",
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(8, 8, 92, 92),
 		LayoutOrder = props.LayoutOrder,
-	}, cardChildren)
+	}, {
+		Icon = props.Icon and e("ImageLabel", {
+			Image = props.Icon,
+			Size = UDim2.fromScale(1, 1),
+			SizeConstraint = Enum.SizeConstraint.RelativeYY,
+			BackgroundTransparency = 1,
+			ScaleType = Enum.ScaleType.Fit,
+			LayoutOrder = 1,
+		}) or nil,
+		Content = e(VStack, {
+			Size = UDim2.fromScale(0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			FlexMode = "Fill",
+			HorizontalAlignment = Enum.HorizontalAlignment.Left,
+			HorizontalFlex = "None",
+			VerticalFlex = "None",
+			Spacing = UDim.new(0, 6),
+			Padding = { All = UDim.new(0, 12) },
+			LayoutOrder = 2,
+		}, cardChildren),
+	})
 end
 
 local function StorePanel(props: { Embedded: boolean? }?)
@@ -219,12 +240,14 @@ local function StorePanel(props: { Embedded: boolean? }?)
 		table.insert(
 			cashTabChildren,
 			e(StoreCard, {
+				mobile = mobile,
 				Title = starter.DisplayName,
 				Description = starter.Description .. ` Includes {starter.Cash} cash.`,
 				PriceText = prices[starter.Key] or "Loading...",
 				ActionText = MonetizationConfig.IsConfigured(starter.ProductId) and "Get Pack" or "Setup required",
 				ActionDisabled = not MonetizationConfig.IsConfigured(starter.ProductId),
 				AccentColor = Color3.fromRGB(255, 190, 80),
+				Icon = starter.Icon,
 				LayoutOrder = order,
 				OnAction = function()
 					promptProduct(starter.ProductId)
@@ -238,11 +261,13 @@ local function StorePanel(props: { Embedded: boolean? }?)
 		table.insert(
 			cashTabChildren,
 			e(StoreCard, {
+				mobile = mobile,
 				Title = product.DisplayName,
 				Description = `{product.Cash} cash. {product.BestValue and "Best value." or ""}`,
 				PriceText = prices[product.Key] or "Loading...",
 				ActionText = MonetizationConfig.IsConfigured(product.ProductId) and "Buy" or "Setup required",
 				ActionDisabled = not MonetizationConfig.IsConfigured(product.ProductId),
+				Icon = product.Icon,
 				LayoutOrder = order,
 				OnAction = function()
 					promptProduct(product.ProductId)
@@ -259,6 +284,7 @@ local function StorePanel(props: { Embedded: boolean? }?)
 
 	local perksTabChildren = {
 		e(StoreCard, {
+			mobile = mobile,
 			Title = doubleCash.DisplayName,
 			Description = doubleCash.Description,
 			PriceText = doubleCashOwned and "Active" or (prices[doubleCash.Key] or "Loading..."),
@@ -266,6 +292,7 @@ local function StorePanel(props: { Embedded: boolean? }?)
 				or (MonetizationConfig.IsConfigured(doubleCash.PassId) and "Unlock" or "Setup required"),
 			ActionDisabled = doubleCashOwned or not MonetizationConfig.IsConfigured(doubleCash.PassId),
 			AccentColor = Color3.fromRGB(120, 220, 150),
+			Icon = doubleCash.Icon,
 			LayoutOrder = 1,
 			OnAction = function()
 				promptPass(doubleCash.PassId)
@@ -297,6 +324,7 @@ local function StorePanel(props: { Embedded: boolean? }?)
 
 	local styleTabChildren = {
 		e(StoreCard, {
+			mobile = mobile,
 			Title = premiumPaint.DisplayName,
 			Description = premiumPaint.Description,
 			PriceText = premiumPaintOwned and "Active" or (prices[premiumPaint.Key] or "Loading..."),
@@ -304,6 +332,7 @@ local function StorePanel(props: { Embedded: boolean? }?)
 				or (MonetizationConfig.IsConfigured(premiumPaint.PassId) and "Unlock" or "Setup required"),
 			ActionDisabled = premiumPaintOwned or not MonetizationConfig.IsConfigured(premiumPaint.PassId),
 			AccentColor = Color3.fromRGB(220, 160, 255),
+			Icon = premiumPaint.Icon,
 			LayoutOrder = 1,
 			OnAction = function()
 				promptPass(premiumPaint.PassId)

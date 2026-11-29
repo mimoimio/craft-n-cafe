@@ -88,12 +88,12 @@ local function ItemButton(props: {
 		Rounded = false,
 		BackgroundTransparency = 1,
 		ScaleType = Enum.ScaleType.Stretch,
-		SliceCenter = Rect.new(8, 8, 92, 92),
 		Visible = props.Visible,
 		OnMount = props.OnMount,
 		Selectable = props.selectingCategory and props.selectingCategory:map(function(is)
 			return not is
 		end) or nil,
+		SliceCenter = Rect.new(50, 50, 137 - 50, 148 - 50),
 		Image = isSelected and "rbxassetid://92291108480114" or "rbxassetid://77002938843500",
 	}, {
 		-- e("ImageLabel", {

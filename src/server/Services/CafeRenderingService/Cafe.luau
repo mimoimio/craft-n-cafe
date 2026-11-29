@@ -1,5 +1,6 @@
 -- ServerScriptService/Server/Services/CafeRenderingService/Cafe.luau
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local React = require(ReplicatedStorage.Packages.React)
 local ReactRoblox = require(ReplicatedStorage.Packages.ReactRoblox)
 local Reflex = require(ReplicatedStorage.Packages.Reflex)
@@ -24,6 +25,28 @@ local function Cafe(props: { BaseModel: CafeTypes.CafeBase, PlayerId: string })
 	local plotPart, setPlotPart = useState(nil)
 	local cashiers: CashierItems, setCashiers: (CashierItem | (prev: CashierItems) -> CashierItems) -> () = useState({})
 	local stations, setStations = useState({}) -- NEW: Store extracted stations
+	local ownerName, setOwnerName = useState(props.PlayerId)
+	local cafeOpen, setCafeOpen = useState(true)
+
+	useEffect(function()
+		local userId = tonumber(props.PlayerId)
+		if not userId then
+			return
+		end
+
+		local player = Players:GetPlayerByUserId(userId)
+		if player then
+			setOwnerName(player.Name)
+			return
+		end
+
+		local ok, name = pcall(function()
+			return Players:GetNameFromUserIdAsync(userId)
+		end)
+		if ok and name then
+			setOwnerName(name)
+		end
+	end, { props.PlayerId })
 
 	useEffect(function()
 		local function selectPlotState(state)
@@ -33,6 +56,11 @@ local function Cafe(props: { BaseModel: CafeTypes.CafeBase, PlayerId: string })
 		local selectPlotSize = createSelector({ selectPlotState }, function(plotState)
 			return plotState and plotState.plotSize or 32
 		end)
+
+		local selectCafeOpen = function(state: GlobalState.GlobalState)
+			local stats = state.Stats[props.PlayerId]
+			return stats and stats.CafeOpen or false
+		end
 
 		-- OBSERVE CASHIERS
 		local selectCashiers = function(state: GlobalState.GlobalState)
@@ -122,14 +150,17 @@ local function Cafe(props: { BaseModel: CafeTypes.CafeBase, PlayerId: string })
 		end)
 
 		local unsubSize = GlobalState:subscribe(selectPlotSize, setPlotSizeNum)
+		local unsubCafeOpen = GlobalState:subscribe(selectCafeOpen, setCafeOpen)
 
 		-- Initialize state immediately
 		setPlotSizeNum(selectPlotSize(GlobalState:getState()))
+		setCafeOpen(selectCafeOpen(GlobalState:getState()))
 
 		return function()
 			unsubSize()
 			unsubCashiers()
 			unsubStations()
+			unsubCafeOpen()
 		end
 	end, { props.PlayerId })
 
@@ -151,7 +182,7 @@ local function Cafe(props: { BaseModel: CafeTypes.CafeBase, PlayerId: string })
 		local _, mailboxSize = mailbox:GetBoundingBox()
 		local originalMailboxCFrame = mailbox:GetPivot()
 		local newMailboxCFrame = plotCFrame
-			* CFrame.new(Vector3.new(-6, -plotSize.Y / 2, -(plotSize.Z / 2 + mailboxSize.Z / 2 + 2)))
+			* CFrame.new(Vector3.new(6, -plotSize.Y / 2, -(plotSize.Z / 2 + mailboxSize.Z / 2 + 12)))
 
 		entrance:PivotTo(newEntranceCFrame)
 		mailbox:PivotTo(newMailboxCFrame)
@@ -196,6 +227,53 @@ local function Cafe(props: { BaseModel: CafeTypes.CafeBase, PlayerId: string })
 		BaseModel = props.BaseModel,
 		Stations = stations, -- Pass the strictly observed stations
 	})
+
+	local mailbox = props.BaseModel and props.BaseModel:FindFirstChild("Mailbox")
+	local billboardOffset = Vector3.new(0, 3, 0)
+	if mailbox then
+		local _, mailboxSize = mailbox:GetBoundingBox()
+		billboardOffset = Vector3.new(0, mailboxSize.Y / 2 + 3, 0)
+	end
+
+	children.MailboxThumbnail = mailbox
+			and ReactRoblox.createPortal({
+				Billboard = e("BillboardGui", {
+					Adornee = mailbox,
+					Size = UDim2.fromScale(4, 4),
+					StudsOffset = billboardOffset,
+					LightInfluence = 0,
+					ResetOnSpawn = false,
+				}, {
+					Thumbnail = e("ImageLabel", {
+						Size = UDim2.fromScale(1, 0.7),
+						BackgroundTransparency = 1,
+						Image = "rbxthumb://type=AvatarHeadShot&id=" .. props.PlayerId .. "&w=420&h=420",
+						ScaleType = Enum.ScaleType.Fit,
+					}),
+					Name = e("TextLabel", {
+						Size = UDim2.fromScale(1, 0.15),
+						Position = UDim2.fromScale(0, 0.7),
+						BackgroundTransparency = 1,
+						Text = ownerName,
+						TextScaled = true,
+						Font = "FredokaOne",
+						TextColor3 = Color3.new(1, 1, 1),
+						TextStrokeTransparency = 0.4,
+						TextWrapped = true,
+					}),
+					Status = e("TextLabel", {
+						Size = UDim2.fromScale(1, 0.15),
+						Position = UDim2.fromScale(0, 0.85),
+						BackgroundTransparency = 1,
+						Text = cafeOpen and "Open" or "Closed",
+						TextScaled = true,
+						Font = "FredokaOne",
+						TextColor3 = cafeOpen and Color3.fromRGB(90, 235, 120) or Color3.fromRGB(255, 90, 90),
+						TextStrokeTransparency = 0.4,
+					}),
+				}),
+			}, mailbox)
+		or nil
 
 	return e(React.Fragment, nil, children)
 end

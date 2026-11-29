@@ -28,8 +28,10 @@ local RedDot = require(script.Parent.RedDot).RedDot
 local CafeBase = require(script.Parent.CafeBase)
 local CashOverlay = require(script.Parent.CashOverlay)
 local EXPOverlay = require(script.Parent.EXPOverlay)
+local BonusHud = require(script.Parent.BonusHud)
 local VStack = require(script.Parent.ui.VStack)
 local BuildPanel = require(script.Parent.BuildPanel)
+local RecipePanel = require(script.Parent.RecipePanel)
 local ShopPanel = require(script.Parent.ShopPanel)
 local Sidebar = require(script.Parent.Sidebar)
 
@@ -208,6 +210,7 @@ local function PlayPhase(props)
 		admin and e(require(script.Parent.ConsoleApp)),
 		admin and e(require(script.Parent.PlaytestLogger), { PlayerId = playerId }),
 		e(BuildPanel),
+		e(RecipePanel),
 		e(ShopPanel),
 		e(require(script.Parent.StorePanel)),
 		e(Tutorial),
@@ -215,6 +218,7 @@ local function PlayPhase(props)
 		e(require(script.Parent.WorkerWarnings)),
 		-- player and
 		e(require(script.Parent.WarningsOverlay)),
+		e(BonusHud),
 		e(require(script.Parent.LevelUp)),
 		e(require(script.Parent.CustomerPrompts)),
 		e(require(script.Parent.StationPrompts)),
@@ -324,9 +328,7 @@ local function Main(props)
 	return e(React.Fragment, {}, {
 		CafeBaseLoader = e(CafeBase),
 
-		Mailbox = e(require(script.Parent.Mailbox)),
-
-		Report = e(require(script.Parent.ReportPanel)),
+		-- Report = e(require(script.Parent.ReportPanel)), -- needs another something like profile panel.
 
 		MenuPhase = (playerPhase == "mainMenu") and e(MainMenu) or nil,
 

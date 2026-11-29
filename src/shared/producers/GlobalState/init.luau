@@ -11,6 +11,7 @@ local workersSlice = require(script.workersSlice)
 local cupsSlice = require(script.cupsSlice)
 local plotSlice = require(script.plotSlice)
 local inventorySlice = require(script.inventorySlice)
+local discoveredDrinksSlice = require(script.discoveredDrinksSlice)
 
 export type CombinedActions = Types.CombinedActions
 
@@ -19,6 +20,7 @@ export type GlobalState = {
 	Workers: workersSlice.WorkersState,
 	Plot: plotSlice.PlotState,
 	Inventory: inventorySlice.InventoryState,
+	DiscoveredDrinks: discoveredDrinksSlice.DiscoveredDrinksState,
 
 	-- not persistent. Empty when rejoin
 	Customers: customersSlice.CustomersState,
@@ -32,6 +34,7 @@ local producer = Reflex.combineProducers({
 	Stats = statsSlice,
 	Customers = customersSlice,
 	Workers = workersSlice,
+	DiscoveredDrinks = discoveredDrinksSlice,
 	Cups = cupsSlice,
 	Plot = plotSlice,
 	Inventory = inventorySlice,

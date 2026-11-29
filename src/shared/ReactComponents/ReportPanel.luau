@@ -3,6 +3,7 @@ local React = require(ReplicatedStorage.Packages.React)
 local e = React.createElement
 local useState = React.useState
 local useEffect = React.useEffect
+local useRef = React.useRef
 
 local UIState = require(ReplicatedStorage.Shared.producers.UIState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -16,6 +17,7 @@ local ReportPanel = function(props)
 	local panel, setPanel = useState("none")
 	local targetId, setTargetId = useState(nil)
 	local submitting, setSubmitting = useState(false)
+	local submittingRef = useRef(false)
 	local toast = Toasts.useToast()
 
 	useEffect(function()
@@ -33,31 +35,46 @@ local ReportPanel = function(props)
 	end
 
 	local submitReport = function()
-		if submitting then
+		if submittingRef.current then
 			return
 		end
+
+		local state = UIState:getState()
+		local reportTarget = if state.panel == "reportMenu" then state.reportTargetId else nil
+		if type(reportTarget) ~= "string" or reportTarget == "" then
+			return
+		end
+
+		submittingRef.current = true
 		setSubmitting(true)
 
 		task.spawn(function()
 			local ok, success, message = pcall(function()
-				return Remotes.SubmitReport:InvokeServer(targetId, "Inappropriate Build", "Submitted via Mailbox")
+				return Remotes.SubmitReport:InvokeServer(reportTarget, "Inappropriate Build", "Submitted via Mailbox")
 			end)
 
-			if not ok then
-				success = false
-				message = "Report failed. Try again."
-			end
-
+			submittingRef.current = false
 			setSubmitting(false)
 
-			if success then
-				if toast then
-					toast.open(message or "Report submitted.", 3, Color3.fromRGB(120, 220, 150))
+			local succeeded = ok and success == true
+			local responseMessage = if type(message) == "string" and message ~= "" then message else nil
+
+			if toast then
+				if succeeded then
+					toast.open(responseMessage or "Report submitted.", 3, Color3.fromRGB(120, 220, 150))
+				else
+					toast.open(responseMessage or "Report failed. Try again.", 3, Color3.fromRGB(255, 90, 90))
 				end
+			end
+
+			if not succeeded then
+				return
+			end
+
+			local currentState = UIState:getState()
+			if currentState.panel == "reportMenu" and currentState.reportTargetId == reportTarget then
 				UIState.setReportTargetId(nil)
 				UIState.toggle("none")
-			elseif toast then
-				toast.open(message or "Report failed. Try again.", 3, Color3.fromRGB(255, 90, 90))
 			end
 		end)
 	end

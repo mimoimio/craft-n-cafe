@@ -119,23 +119,25 @@ local function DetailsOverlay(props: {
 		canBuy = false
 	end
 
-	return e("Frame", {
-		Size = UDim2.fromScale(1, 1),
+	-- return e("Frame", {
+	-- 	Size = UDim2.fromScale(1, 1),
+	-- 	BackgroundColor3 = Color3.new(0, 0, 0),
+	-- 	BackgroundTransparency = 0.5,
+	-- 	Active = true,
+	-- 	ZIndex = 40,
+	-- }, {
+	return e("TextButton", {
+		AutoButtonColor = false,
+		Text = "",
+		[React.Event.Activated] = props.onClose,
+		Size = UDim2.fromScale(2, 2),
 		BackgroundColor3 = Color3.new(0, 0, 0),
+		Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 0.5,
 		Active = true,
 		ZIndex = 40,
 	}, {
-		-- return e("TextButton", {
-		-- 	AutoButtonColor = false,
-		-- 	Text = "",
-		-- 	[React.Event.Activated] = props.onClose,
-		-- 	Size = UDim2.fromScale(1, 1),
-		-- 	BackgroundColor3 = Color3.new(0, 0, 0),
-		-- 	BackgroundTransparency = 0.5,
-		-- 	Active = true,
-		-- 	ZIndex = 40,
-		-- }, {
 		Card = e(VStack, {
 			Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -158,30 +160,6 @@ local function DetailsOverlay(props: {
 				LayoutOrder = 1,
 				ZIndex = 42,
 			}, {
-				Previous = e(SmallButton, {
-					Padding = { All = UDim.new(0, 0) },
-					Size = UDim2.new(0, 36, 0, 36),
-					AutomaticSize = Enum.AutomaticSize.None,
-					Position = UDim2.new(0, 0, 0.5, 0),
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundTransparency = 1,
-					Image = "rbxassetid://128846321008253",
-					ScaleType = Enum.ScaleType.Slice,
-					SliceCenter = Rect.new(50, 50, 54, 57),
-					Rounded = false,
-					HoverScale = true,
-					ZIndex = 43,
-					[React.Event.Activated] = props.onPrevious,
-				}, {
-					e(SmallText, {
-						Text = "<",
-						Size = UDim2.new(1, 0, 1, 0),
-						TextSize = 24,
-						TextScaled = true,
-						TextXAlignment = Enum.TextXAlignment.Center,
-						TextYAlignment = Enum.TextYAlignment.Center,
-					}),
-				}),
 				Header = e(SmallText, {
 					Text = `<font size="20"><b>{config.DisplayName}</b></font>\n<font color="rgb(180,180,180)">{config.Category}</font>`,
 					RichText = true,
@@ -206,13 +184,12 @@ local function DetailsOverlay(props: {
 					Rounded = false,
 					HoverScale = true,
 					ZIndex = 43,
-					[React.Event.Activated] = props.onNext,
+					[React.Event.Activated] = props.onClose,
 				}, {
 					e(SmallText, {
-						Text = ">",
+						Text = "x",
 						Size = UDim2.new(1, 0, 1, 0),
 						TextSize = 24,
-						TextScaled = true,
 						TextXAlignment = Enum.TextXAlignment.Center,
 						TextYAlignment = Enum.TextYAlignment.Center,
 					}),
@@ -249,10 +226,10 @@ local function DetailsOverlay(props: {
 				ZIndex = 42,
 			}, {
 				BuyButton = e(SmallButton, {
+					LayoutOrder = 2,
 					Size = UDim2.new(1, 0, 0, props.mobile and 40 or 60),
 					AutomaticSize = Enum.AutomaticSize.None,
 					BackgroundColor3 = btnColor,
-					LayoutOrder = 4,
 					OnMount = function(rbx)
 						UIState.setTutorialTarget("BuyButton", rbx)
 						if rbx and props.currentInput == "Gamepad" then
@@ -286,30 +263,90 @@ local function DetailsOverlay(props: {
 						TextSize = btnTextSize,
 					}),
 				}),
-				CloseButton = e(SmallButton, {
-					Size = UDim2.new(1, 0, 0, props.mobile and 40 or 60),
+				-- CloseButton = e(SmallButton, {
+				-- 	Size = UDim2.new(1, 0, 0, props.mobile and 40 or 60),
+				-- 	AutomaticSize = Enum.AutomaticSize.None,
+				-- 	BackgroundColor3 = Color3.new(0.8, 0.2, 0.2),
+				-- 	LayoutOrder = 5,
+				-- 	[React.Event.Activated] = props.onClose,
+				-- 	BackgroundTransparency = 1,
+				-- 	Image = "rbxassetid://128846321008253",
+				-- 	ImageColor3 = Color3.new(1, 0.4, 0.4),
+				-- 	ScaleType = Enum.ScaleType.Slice,
+				-- 	SliceCenter = Rect.new(50, 50, 54, 57),
+				-- 	Rounded = false,
+				-- }, {
+				-- 	e(Padding),
+				-- 	e("ImageLabel", {
+				-- 		Image = "rbxassetid://17368177673",
+				-- 		Size = UDim2.new(1, 0, 1, 0),
+				-- 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
+				-- 		BackgroundTransparency = 1,
+				-- 		Position = UDim2.new(0.5, 0, 0.5, 0),
+				-- 		AnchorPoint = Vector2.new(0.5, 0.5),
+				-- 	}),
+				-- }),
+
+				Prev = e(SmallButton, {
+					Padding = { All = UDim.new(0, 0) },
+					-- Size = UDim2.new(0, 36, 0, 36),
 					AutomaticSize = Enum.AutomaticSize.None,
-					BackgroundColor3 = Color3.new(0.8, 0.2, 0.2),
-					LayoutOrder = 5,
-					[React.Event.Activated] = props.onClose,
+					Position = UDim2.new(0, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(0, 0.5),
 					BackgroundTransparency = 1,
 					Image = "rbxassetid://128846321008253",
-					ImageColor3 = Color3.new(1, 0.4, 0.4),
 					ScaleType = Enum.ScaleType.Slice,
 					SliceCenter = Rect.new(50, 50, 54, 57),
 					Rounded = false,
+					HoverScale = true,
+					ZIndex = 43,
+					[React.Event.Activated] = props.onPrevious,
+					LayoutOrder = 1,
 				}, {
-					e(Padding),
-					e("ImageLabel", {
-						Image = "rbxassetid://17368177673",
+					e(SmallText, {
+						Text = "<",
+						TextSize = 24,
+						Position = UDim2.new(0.5, 0, 0.5, 0),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						TextXAlignment = Enum.TextXAlignment.Center,
+						TextYAlignment = Enum.TextYAlignment.Center,
 						Size = UDim2.new(1, 0, 1, 0),
-						SizeConstraint = Enum.SizeConstraint.RelativeYY,
-						BackgroundTransparency = 1,
+					}),
+				}),
+				Next = e(SmallButton, {
+					Padding = { All = UDim.new(0, 0) },
+					-- Size = UDim2.new(0, 36, 0, 36),
+					AutomaticSize = Enum.AutomaticSize.None,
+					Position = UDim2.new(1, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(1, 0.5),
+					BackgroundTransparency = 1,
+					Image = "rbxassetid://128846321008253",
+					ScaleType = Enum.ScaleType.Slice,
+					SliceCenter = Rect.new(50, 50, 54, 57),
+					Rounded = false,
+					HoverScale = true,
+					ZIndex = 43,
+					[React.Event.Activated] = props.onNext,
+					LayoutOrder = 3,
+				}, {
+					e(SmallText, {
+						Text = ">",
+						TextSize = 24,
+						TextXAlignment = Enum.TextXAlignment.Center,
+						TextYAlignment = Enum.TextYAlignment.Center,
+						Size = UDim2.new(1, 0, 1, 0),
+
 						Position = UDim2.new(0.5, 0, 0.5, 0),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 					}),
 				}),
 			}),
+			-- LeftRight = e("Frame", {
+			-- 	Size = UDim2.new(1, 0, 0, 44),
+			-- 	BackgroundTransparency = 1,
+			-- 	LayoutOrder = 7,
+			-- 	ZIndex = 42,
+			-- }, {}),
 		}),
 	})
 end

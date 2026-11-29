@@ -167,14 +167,14 @@ function Sidebar(props)
 			}, {
 				panelCleared.shop == false and e(RedDot, {}, {}),
 			}),
-			-- ToggleIndex = level > 3 and e(SidebarButton, {
-			-- 	[React.Event.Activated] = function()
-			-- 		UIState.toggle("recipe")
-			-- 	end,
-			-- 	Image = "rbxassetid://127110909372919",
-			-- 	Text = "Index",
-			-- 	LayoutOrder = 2,
-			-- }),
+			ToggleIndex = level > 3 and e(SidebarButton, {
+				[React.Event.Activated] = function()
+					UIState.toggle("recipe")
+				end,
+				Image = "rbxassetid://127110909372919",
+				Text = "Index",
+				LayoutOrder = 2,
+			}),
 			ToggleBuild = level > 2 and e(SidebarButton, {
 				OnMount = function(rbx)
 					UIState.setTutorialTarget("BuildButton", rbx)

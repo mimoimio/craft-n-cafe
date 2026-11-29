@@ -59,6 +59,7 @@ return function(props)
 	useEffect(function()
 		local unsub = GlobalState:subscribe(function(state: GlobalState.GlobalState)
 			local cup = state.Cups[playerId] and state.Cups[playerId].player or nil
+			-- warn("cups", state.Cups[playerId])
 			return cup
 		end, setCup)
 
@@ -83,6 +84,16 @@ return function(props)
 		end, setStats)
 
 		setStats(GlobalState:getState().Stats[playerId])
+		return unsub
+	end, {})
+
+	local discoveredDrinks, setDiscoveredDrinks = useState(nil)
+	useEffect(function()
+		local unsub = GlobalState:subscribe(function(state: GlobalState.GlobalState)
+			return state.DiscoveredDrinks[playerId]
+		end, setDiscoveredDrinks)
+
+		setDiscoveredDrinks(GlobalState:getState().DiscoveredDrinks[playerId])
 		return unsub
 	end, {})
 
@@ -111,18 +122,27 @@ return function(props)
 	end, {})
 
 	local config = CoffeeModule.Config[cup and cup.drinkId]
-	local drinkValue = DrinkValue.Calculate(cup, stats and stats.Upgrades, stats and stats.OwnedGamePasses)
+	local discoveredCount = discoveredDrinks and discoveredDrinks._Count or 0
+	local drinkValue = DrinkValue.Calculate(
+		cup,
+		stats and stats.Upgrades,
+		stats and stats.OwnedGamePasses,
+		discoveredCount
+	)
 	local qualityText = cup and cup.status and statuses[cup.status] or ""
 
 	local prevCupRef = useRef(nil)
 	useEffect(function()
-		if cup then
-			SoundController.Sound("cup")
-		end
+		-- warn("cup", tostring(cup), cup)
+		-- if cup then
+		-- 	SoundController.Sound("cup")
+		-- end
 		if not cup and prevCupRef.current then
 			SoundController.Sound("TrashcanToss")
 			prevCupRef.current = cup
 			return
+		elseif cup and not prevCupRef.current then
+			SoundController.Sound("cup")
 		end
 
 		local prevCupDrink = CoffeeModule.Config[prevCupRef.current and prevCupRef.current.drinkId]

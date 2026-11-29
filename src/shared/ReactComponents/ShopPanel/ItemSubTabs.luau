@@ -42,6 +42,7 @@ local function ItemSubTabs(props: {
 				Left = UDim.new(0, 8),
 				All = UDim.new(0, 0),
 			},
+			ClipsDescendants = false,
 			OnMount = function(rbx)
 				UIState.setTutorialTarget("ShopSubTab_" .. category, rbx)
 				if not rbx then
@@ -73,11 +74,13 @@ local function ItemSubTabs(props: {
 				Thickness = isActive and 3 or nil,
 				AutomaticSize = "None",
 				BackgroundTransparency = 1,
+				ClipsDescendants = false,
 			}, {
 				e("Frame", {
 					BackgroundTransparency = 1,
 					Size = UDim2.new(0, 0, 0, 0),
 					AutomaticSize = "None",
+					ClipsDescendants = false,
 				}, {
 					Dot = hasUnacked and e(RedDot, {
 						-- Position = UDim2.new(0, 0, 0, 0),
@@ -98,6 +101,7 @@ local function ItemSubTabs(props: {
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		Selectable = false,
+		ClipsDescendants = false,
 		LayoutOrder = 1,
 	}, {
 		Buttons = e(HStack, {
@@ -108,6 +112,7 @@ local function ItemSubTabs(props: {
 			HorizontalAlignment = Enum.HorizontalAlignment.Left,
 			VerticalFlex = "None",
 			BackgroundTransparency = 1,
+			ClipsDescendants = false,
 			HorizontalFlex = "Fill",
 		}, subTabButtons),
 	})
