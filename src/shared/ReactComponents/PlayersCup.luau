@@ -123,12 +123,8 @@ return function(props)
 
 	local config = CoffeeModule.Config[cup and cup.drinkId]
 	local discoveredCount = discoveredDrinks and discoveredDrinks._Count or 0
-	local drinkValue = DrinkValue.Calculate(
-		cup,
-		stats and stats.Upgrades,
-		stats and stats.OwnedGamePasses,
-		discoveredCount
-	)
+	local drinkValue =
+		DrinkValue.Calculate(cup, stats and stats.Upgrades, stats and stats.OwnedGamePasses, discoveredCount)
 	local qualityText = cup and cup.status and statuses[cup.status] or ""
 
 	local prevCupRef = useRef(nil)

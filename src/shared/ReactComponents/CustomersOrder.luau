@@ -128,6 +128,7 @@ return function(props)
 		end)
 
 		local unsubWrongOrder = DispatchEvent.OnEvent("wrongOrder", function(actPlayerId, payload)
+			--TODO: currently this event is misleading, when cashier got removed. there is no wrong order but actually cashier was removed
 			if actPlayerId == playerId then
 				if payload.workerUid == "player" then
 					toast.open("Wrong Order!", 3, Color3.new(1, 0.4, 0.4))
@@ -140,13 +141,13 @@ return function(props)
 
 		local unsubOrder = DispatchEvent.OnEvent("takeCustomerOrder", function(actPlayerId, payload)
 			if actPlayerId == playerId then
-				SoundController.Sound("talk player")
+				SoundController.Sound("talk player") --
 			end
 		end)
 
 		local unsubServed = DispatchEvent.OnEvent("serveCustomer", function(actPlayerId, payload)
 			if actPlayerId == playerId then
-				SoundController.Sound("yay-roblox")
+				SoundController.Sound("yay-roblox") --
 			end
 		end)
 

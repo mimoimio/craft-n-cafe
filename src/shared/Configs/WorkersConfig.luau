@@ -24,22 +24,22 @@ local WorkersConfig = {
 	AssignCooldownSeconds = 1,
 
 	[1] = {
-		Cost = 1000,
+		Cost = 1_000,
 		UnlockLevel = 6,
 		Title = "Barista",
 	},
 	[2] = {
-		Cost = 5000,
+		Cost = 6_000,
 		UnlockLevel = 9,
 		Title = "Barista",
 	},
-	[3] = {
-		Cost = 12000,
+	[3] = { -- might actually just limit to two workers. Already overpowered. 4 workers later in level 15-20s gets like 10k a 
+		Cost = 20_000,
 		UnlockLevel = 12,
 		Title = "Barista",
 	},
 	[4] = {
-		Cost = 30000,
+		Cost = 40_000,
 		UnlockLevel = 16,
 		Title = "Barista",
 	},

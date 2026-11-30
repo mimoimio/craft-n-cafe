@@ -79,6 +79,28 @@ local function story(frame: Frame)
 	fillCorner.CornerRadius = UDim.new(1, 0)
 	fillCorner.Parent = barFill
 
+	-- Skip button (revealed after 5 seconds)
+	local skipButton = Instance.new("TextButton")
+	skipButton.Name = "SkipButton"
+	skipButton.Size = UDim2.fromOffset(160, 44)
+	skipButton.Position = UDim2.fromScale(0.5, 0.74)
+	skipButton.AnchorPoint = Vector2.new(0.5, 0.5)
+	skipButton.BackgroundColor3 = Color3.fromRGB(58, 43, 32) -- Dark roast
+	skipButton.BackgroundTransparency = 0
+	skipButton.BorderSizePixel = 0
+	skipButton.AutoButtonColor = true
+	skipButton.Font = Enum.Font.GothamBold
+	skipButton.Text = "Skip"
+	skipButton.TextSize = 20
+	skipButton.TextColor3 = Color3.fromRGB(240, 222, 195) -- Warm cream
+	skipButton.ZIndex = 3
+	skipButton.Visible = false
+	skipButton.Parent = bg
+
+	local skipCorner = Instance.new("UICorner")
+	skipCorner.CornerRadius = UDim.new(0, 10)
+	skipCorner.Parent = skipButton
+
 	-- Animation: Diagonal scrolling for the overlay
 	local overlayTweenInfo = TweenInfo.new(30, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
 	local overlayTween = TweenService:Create(overlay, overlayTweenInfo, {
@@ -97,13 +119,51 @@ local function story(frame: Frame)
 	local pulseTween = TweenService:Create(subtitle, textTweenInfo, { TextTransparency = 0.6 })
 	pulseTween:Play()
 
-	-- Cleanup function for the story viewer
-	return function()
+	local dismissed = false
+	local function dismiss()
+		if dismissed then
+			return
+		end
+		if not bg or not bg.Parent then
+			dismissed = true
+			return
+		end
+		dismissed = true
 		overlayTween:Cancel()
 		progressTween:Cancel()
 		pulseTween:Cancel()
-		bg:Destroy()
+
+		local fadeInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local fades = {
+			TweenService:Create(bg, fadeInfo, { BackgroundTransparency = 1 }),
+			TweenService:Create(overlay, fadeInfo, { ImageTransparency = 1 }),
+			TweenService:Create(title, fadeInfo, { TextTransparency = 1 }),
+			TweenService:Create(subtitle, fadeInfo, { TextTransparency = 1 }),
+			TweenService:Create(barBg, fadeInfo, { BackgroundTransparency = 1 }),
+			TweenService:Create(barFill, fadeInfo, { BackgroundTransparency = 1 }),
+			TweenService:Create(skipButton, fadeInfo, { TextTransparency = 1, BackgroundTransparency = 1 }),
+		}
+		for _, tween in ipairs(fades) do
+			tween:Play()
+		end
+		task.delay(0.3, function()
+			if bg and bg.Parent then
+				bg:Destroy()
+			end
+		end)
 	end
+
+	skipButton.Activated:Connect(dismiss)
+
+	-- Only allow skipping after 5 seconds of loading
+	task.delay(5, function()
+		if not dismissed then
+			skipButton.Visible = true
+		end
+	end)
+
+	-- Cleanup function for the story viewer
+	return dismiss
 end
 
 return story

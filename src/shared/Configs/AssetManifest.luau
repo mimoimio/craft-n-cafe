@@ -49,6 +49,31 @@ AssetManifest.Images = {
 	"rbxassetid://5975764560",
 	"rbxassetid://10051960116",
 	"rbxassetid://10051928285",
+
+	-- UI images discovered in React components (previously not preloaded)
+	"rbxassetid://120520009441669", -- Generic wood/palette background (BuildPanel, ShopPanel, RecipePanel, GroupRewards)
+	"rbxassetid://124229005620731", -- Leaderboard thumbnail fallback
+	"rbxassetid://127861275302784", -- Cash/EXP icon (CashHud, EXPOverlay)
+	"rbxassetid://128846321008253", -- Coin/cash icon (ShopPanel, StorePanel, GroupRewards, SettingsPanel, RanksPanel, StationPrompts, CafeBase)
+	"rbxassetid://15402964203", -- EXP overlay icon
+	"rbxassetid://15403009775", -- Sidebar icon
+	"rbxassetid://71458718634620", -- Score GUI icon
+	"rbxassetid://75739845148535", -- CustomerPrompts / StorePanel icon
+	"rbxassetid://76169596898587", -- Panel background (BuildPanel, ShopPanel, RecipePanel, StorePanel, Sidebar, WorkerManagementCard)
+	"rbxassetid://77002938843500", -- Item button (unselected) (BuildPanel, ShopPanel, RecipePanel)
+	"rbxassetid://79369083399182", -- GroupRewards icon
+	"rbxassetid://80694194501420", -- CustomerPrompts icon
+	"rbxassetid://82536945424526", -- Score GUI icon
+	"rbxassetid://84364030718064", -- Loading screen noise/pattern overlay
+	"rbxassetid://85744869465341", -- GroupRewards icon
+	"rbxassetid://88528483672075", -- RecipePanel icon
+	"rbxassetid://90029908240504", -- ShopPanel item tab icon
+	"rbxassetid://91750414973277", -- Locked/disabled state icon (ShopPanel, StorePanel)
+	"rbxassetid://92007471074094", -- GroupRewards icon
+	"rbxassetid://92291108480114", -- Item button (selected) (BuildPanel, ShopPanel, RecipePanel)
+	"rbxassetid://95813773299412", -- Sidebar icon
+	"rbxassetid://98971826989596", -- PaintDock icon
+	"rbxassetid://99700456312840", -- Panel background (ShopPanel, GroupRewards, SettingsPanel, RanksPanel, RecipePanel)
 }
 
 AssetManifest.Sounds = {
