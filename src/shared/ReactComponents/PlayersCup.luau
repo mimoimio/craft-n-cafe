@@ -17,6 +17,7 @@ local useEffect = React.useEffect
 local useState = React.useState
 local useRef = React.useRef
 local SmallText = require(ReplicatedStorage.Shared.ReactComponents.ui.SmallText)
+local VStack = require(ReplicatedStorage.Shared.ReactComponents.ui.VStack)
 local scoregui = require(ReplicatedStorage.Shared.ReactComponents.scoregui)
 local HStack = require(ReplicatedStorage.Shared.ReactComponents.ui.HStack)
 local useBreakpoint = require(ReplicatedStorage.Shared.Hooks.useBreakpoint)
@@ -59,7 +60,6 @@ return function(props)
 	useEffect(function()
 		local unsub = GlobalState:subscribe(function(state: GlobalState.GlobalState)
 			local cup = state.Cups[playerId] and state.Cups[playerId].player or nil
-			-- warn("cups", state.Cups[playerId])
 			return cup
 		end, setCup)
 
@@ -169,13 +169,21 @@ return function(props)
 		prevCupRef.current = cup
 	end, { cup })
 
-	return e("Frame", {
+	return e(VStack, {
 		Transparency = 1,
 		Size = UDim2.new(1, 0, 1, 0),
 		Visible = visible,
 		LayoutOrder = props.LayoutOrder,
+		VerticalFlex = "None",
+		HorizontalFlex = "None",
+		HorizontalAlignment = "Right",
+		VerticalAlignment = "Top",
+		Padding = {
+			All = UDim.new(0, 12),
+		},
 	}, {
 		Text = e(SmallText, {
+			LayoutOrder = 1,
 			Size = UDim2.new(1, 0, 0, 0),
 			Position = UDim2.new(1, -40, 0, 40),
 			AnchorPoint = Vector2.new(1, 0),
@@ -190,41 +198,34 @@ return function(props)
 			RichText = true,
 			MinTextSize = smTextSize,
 			MaxTextSize = mdTextSize,
+			AutomaticSize = Enum.AutomaticSize.XY,
 		}),
-		bbgui = cupInstance and cupInstance.Parent and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA(
-			"BasePart"
-		)) and e("BillboardGui", {
-			Adornee = cupInstance
-					and cupInstance.Parent
-					and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA("BasePart"))
-				or nil,
-			Size = UDim2.fromScale(3.5, 1),
-			ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0),
-			AlwaysOnTop = true,
-			ref = function() end,
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		e("Frame", {
+			AutomaticSize = Enum.AutomaticSize.None,
+			LayoutOrder = 2,
+			Transparency = 1,
+			Size = UDim2.new(0, mobile and 160 or 200, 0, mobile and 40 or 50),
 		}, {
 			scoregui = e(scoregui, {
 				cup = cup,
 			}),
-		}) or nil,
-		-- portal = (cup and cup.status and cupInstance and cupInstance.Parent) and ReactRoblox.createPortal({
-		-- --[[
-		-- currently just player's cup, later add
-		-- workers cups
-		-- ]]
-		-- 	bbgui = e("BillboardGui", {
-		-- 		Adornee = cupInstance and cupInstance.Parent and cupInstance.PrimaryPart or nil,
-		-- 		Size = UDim2.fromScale(3.5, 1),
-		-- 		ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0),
-		-- 		AlwaysOnTop = true,
-		-- 		ref = function() end,
-		-- 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		-- 	}, {
-		-- 		scoregui = e(scoregui, {
-		-- 			cup = cup,
-		-- 		}),
+		}),
+		-- bbgui = cupInstance and cupInstance.Parent and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA(
+		-- 	"BasePart"
+		-- )) and e("BillboardGui", {
+		-- 	Adornee = cupInstance
+		-- 			and cupInstance.Parent
+		-- 			and (cupInstance.PrimaryPart or cupInstance:FindFirstChildWhichIsA("BasePart"))
+		-- 		or nil,
+		-- 	Size = UDim2.fromScale(3.5, 1),
+		-- 	ExtentsOffsetWorldSpace = Vector3.new(0, 0, 0),
+		-- 	AlwaysOnTop = true,
+		-- 	ref = function() end,
+		-- 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		-- }, {
+		-- 	scoregui = e(scoregui, {
+		-- 		cup = cup,
 		-- 	}),
-		-- }, cupInstance) or nil,
+		-- }) or nil,
 	})
 end

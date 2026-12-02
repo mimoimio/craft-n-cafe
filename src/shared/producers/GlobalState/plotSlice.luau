@@ -24,7 +24,13 @@ local actions = {
 	end,
 
 	placeItem = function(state: { [string]: PlotState }, playerId: string, payload: Types.PlaceItemPayload)
-		local playerPlot = state[playerId] or { grid = {}, placedItems = {}, spatialItems = {}, nextId = 1 }
+		local playerPlot = state[playerId]
+			or { -- TODO: is fallback necessary? in this slice? used in the global state? from player's profile data?
+				grid = {},
+				placedItems = {},
+				spatialItems = {},
+				nextId = 1,
+			}
 		local generatedUuid = tostring(playerPlot.nextId)
 
 		local nextPlayerPlot = Dictionary.copy(playerPlot)

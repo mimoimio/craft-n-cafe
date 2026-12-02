@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GlobalState = require(ReplicatedStorage.Shared.producers.GlobalState)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Promise = require(ReplicatedStorage.Packages.Promise)
+local Sift = require(ReplicatedStorage.Packages.Sift)
 local CoffeeModule = require(ReplicatedStorage.Shared.CoffeeModule)
 local DrinkValue = require(ReplicatedStorage.Shared.Utils.DrinkValue)
 local LevelConfig = require(ReplicatedStorage.Shared.Configs.LevelConfig)
@@ -18,6 +19,7 @@ local SPAWN_INTERVAL = 1
 local MAX_WAITING_TIME = PatienceUtil.MAX_WAITING_TIME
 local rng = Random.new()
 local lastSpawnTimes = {}
+local lastCashierSpawnTimes = {}
 
 local LOGENABLED = true
 local Log = LOGENABLED and print or function() end
@@ -354,6 +356,7 @@ end
 
 CustomersService._connections = {}
 CustomersService._threads = {}
+CustomersService._cleanups = {}
 
 function CustomersService.initialize()
 	table.insert(
@@ -368,6 +371,89 @@ function CustomersService.initialize()
 			CustomersService.ServeCustomer(player, ...)
 		end)
 	)
+
+	-- local unsub = GlobalState:observe(function(state: GlobalState.GlobalState)
+	-- 	return state.Customers
+	-- end, function(playersCustomers: { Types.CustomerEntity }, playerId: string)
+	-- 	return playerId
+	-- end, function(playersCustomers: { Types.CustomerEntity }, playerId: string)
+	-- 	warn("> observing", playerId, `'s customers`, playersCustomers)
+	-- 	local unsubPlayersCustomers = GlobalState:observe(function(state: GlobalState.GlobalState)
+	-- 		return state.Customers[playerId]
+	-- 	end, function(customer: Types.CustomerEntity, index: number)
+	-- 		return customer.id
+	-- 		-- end, function(customer: Types.CustomerEntity, id: string) -- even though the discriminator returned id,
+	-- 	end, function(customer: Types.CustomerEntity, index: number) -- the observer still receives index.
+	-- 		warn("> > observing", playerId, `'s customer ({index})'s object`)
+	-- 		local unsubCustAction = GlobalState:subscribe(function(state: GlobalState.GlobalState)
+	-- 			local customers = state.Customers[playerId] and state.Customers[playerId] or {}
+	-- 			-- for i, _customer in customers do -- no need for this cus using index not id
+	-- 			-- 	-- warn("customer.id", _customer.id, "id", id)
+	-- 			-- 	if _customer.id == id then
+	-- 			-- 		return customer
+	-- 			-- 	end
+	-- 			-- end
+	-- 			return customers[index] and customers[index].customerAction or nil
+	-- 		end, function(action, prev)
+	-- 			warn(`> > > customer ({string.sub(customer.id, 1, 3)}) is`, action)
+	-- 		end)
+	-- 		return function()
+	-- 			warn("< < unsubbing", playerId, `'s customer ({index})'s object`)
+
+	-- 			unsubCustAction()
+	-- 		end
+	-- 	end)
+	-- 	return function()
+	-- 		warn("> unsubbing", playerId, `'s customers`)
+	-- 		unsubPlayersCustomers()
+	-- 	end
+	-- end)
+	local unsub = GlobalState:observe(function(state: GlobalState.GlobalState)
+		return state.Plot
+	end, function(playersPlot: Types.PlotEntity, playerId: string)
+		return playerId
+	end, function(playersPlot: Types.PlotEntity, playerId: string)
+		lastCashierSpawnTimes[playerId] = {}
+		local unsubPlayersPlot = GlobalState:observe(function(state: GlobalState.GlobalState)
+			local plot = state.Plot[playerId]
+
+			if not (plot and plot.placedItems and plot.spatialItems) then
+				return nil
+			end
+
+			return Sift.Dictionary.filter(
+				Sift.Dictionary.merge(plot.placedItems, plot.spatialItems),
+				function(v: Types.SpatialItem | Types.PlacedItem, k: string)
+					return PlaceablesModule.Config[v.id].Category == "Cashier"
+				end
+			)
+		end, function(placeable: Types.SpatialItem | Types.PlacedItem, placeableIndex: string)
+			return placeableIndex
+		end, function(placeable: Types.SpatialItem | Types.PlacedItem, placeableIndex: string)
+			warn("> > observing", playerId, `'s cashier ({placeableIndex})'s object`)
+			if lastCashierSpawnTimes[playerId] then
+				lastCashierSpawnTimes[playerId][placeableIndex] = workspace:GetServerTimeNow()
+			end
+			return function()
+				if lastCashierSpawnTimes[playerId] then
+					lastCashierSpawnTimes[playerId][placeableIndex] = nil
+				end
+				warn("< < unobserving", playerId, `'s cashier ({placeableIndex})'s object`)
+			end
+		end)
+		return function()
+			warn("> unsubbing", playerId, `'s customers`)
+			if lastCashierSpawnTimes[playerId] then
+				lastCashierSpawnTimes[playerId] = nil
+			end
+			unsubPlayersPlot()
+		end
+	end)
+
+	table.insert(CustomersService._cleanups, function()
+		warn("cleaned up CustomersService")
+		unsub()
+	end)
 
 	table.insert(
 		CustomersService._threads,
@@ -446,22 +532,27 @@ function CustomersService.initialize()
 						GlobalState.tickCustomer(playerId)
 					end
 
-					local lastSpawn = lastSpawnTimes[playerId] or 0
-					local randomInterval = (
-						SPAWN_INTERVAL - (rng:NextNumber() * rng:NextNumber() * rng:NextNumber() * 30) // 1
-					)
-
-					if now - lastSpawn >= randomInterval and playerStats.CafeOpen then
-						Promise.defer(function(resolve)
-							local amount = 1
-							for i = 1, amount do
+					-- local lastSpawn = lastSpawnTimes[playerId] or 0
+					-- local randomInterval = (
+					-- 	SPAWN_INTERVAL - (rng:NextNumber() * rng:NextNumber() * rng:NextNumber() * 30) // 1
+					-- )
+					if
+						lastCashierSpawnTimes[playerId]
+						and type(lastCashierSpawnTimes[playerId]) == "table"
+						and playerStats.CafeOpen
+					then
+						for i, lastSpawn in lastCashierSpawnTimes[playerId] do
+							-- if now - lastSpawn >= randomInterval and playerStats.CafeOpen then
+							if now - lastSpawn >= 10 then
 								CustomersService.SpawnCustomer(playerId)
-								task.wait(math.random() * SPAWN_INTERVAL)
+							else
+								warn(`waiting ({i}) is {now - lastSpawn}s from last spawn`)
 							end
-							return resolve
-						end):catch(function(err)
-							warn(`spawn cust err: {err}`)
-						end)
+						end
+					else
+						-- warn(`lastCashierSpawnTimes[playerId]`, lastCashierSpawnTimes[playerId])
+						-- warn(`lastCashierSpawnTimes[playerId] == "table"`, lastCashierSpawnTimes[playerId] == "table")
+						-- warn(`playerStats.CafeOpen)`, playerStats.CafeOpen)
 					end
 
 					for _, customer in ipairs(playersCustomers) do
@@ -514,6 +605,9 @@ function CustomersService.cleanup()
 	end
 	for _, t in ipairs(CustomersService._threads) do
 		task.cancel(t)
+	end
+	for _, cleanup in ipairs(CustomersService._cleanups) do
+		cleanup()
 	end
 	table.clear(CustomersService._connections)
 	table.clear(CustomersService._threads)

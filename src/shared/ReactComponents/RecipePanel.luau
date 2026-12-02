@@ -440,7 +440,7 @@ local function RecipeDetail(props: {
 					TextSize = 20,
 					TextColor3 = ACCENT,
 					BackgroundTransparency = 1,
-					Text = config and config.DisplayName,
+					Text = config and props.locked and "???" or config.DisplayName,
 					Font = Enum.Font.FredokaOne,
 					TextXAlignment = Enum.TextXAlignment.Center,
 					LayoutOrder = 1,
@@ -456,7 +456,7 @@ local function RecipeDetail(props: {
 					AutomaticSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
 					-- Text = `{config.ItemTip or ""}\nPrice: {config.Price}\nMixing Duration: {config.Duration}`,
-					Text = `{config.ItemTip or ""}`,
+					Text = props.locked and "???" or `{config.ItemTip or ""}`,
 					-- TextColor3 = SUBTEXT,
 					TextSize = mobile and 12 or 14,
 					TextStrokeTransparency = 0,
@@ -474,7 +474,8 @@ local function RecipeDetail(props: {
 				InstructionLabel = e(SmallText, {
 					Size = UDim2.new(1, 0, 0, 20),
 					BackgroundTransparency = 1,
-					Text = config.Instruction and `Ingredients:\n\t{config.Instruction}` or "",
+					Text = config.Instruction and `Ingredients:\n\t{props.locked and "???" or config.Instruction}`
+						or "",
 					-- TextColor3 = SUBTEXT,
 					TextSize = mobile and 12 or 14,
 					Font = Enum.Font.FredokaOne,

@@ -74,6 +74,7 @@ AssetManifest.Images = {
 	"rbxassetid://95813773299412", -- Sidebar icon
 	"rbxassetid://98971826989596", -- PaintDock icon
 	"rbxassetid://99700456312840", -- Panel background (ShopPanel, GroupRewards, SettingsPanel, RanksPanel, RecipePanel)
+	"rbxassetid://71458718634620", -- star in scoregui
 }
 
 AssetManifest.Sounds = {

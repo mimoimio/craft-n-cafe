@@ -15,13 +15,14 @@ export type PlacedItem = {
 	secondaryColor: string?, -- NEW: Preset ID or Hex string
 }
 export type PlotState = {
-	[PlayerId]: {
-		grid: { [string]: string }, -- The Half-Grid matrix for structural stuff
-		placedItems: { [string]: PlacedItem }, -- Grid-based items (Tables, Walls)
-		spatialItems: { [string]: SpatialItem }, -- Free-placed items (Decorations, Cups)
-		nextId: number,
-		plotSize: number,
-	},
+	[PlayerId]: PlotEntity,
+}
+export type PlotEntity = {
+	grid: { [string]: string }, -- The Half-Grid matrix for structural stuff
+	placedItems: { [string]: PlacedItem }, -- Grid-based items (Tables, Walls)
+	spatialItems: { [string]: SpatialItem }, -- Free-placed items (Decorations, Cups)
+	nextId: number,
+	plotSize: number,
 }
 
 export type SpatialItem = {
@@ -228,9 +229,7 @@ export type SpawnCustomerPayload = {
 }
 
 export type CustomersState = {
-	[PlayerId]: {
-		[string]: CustomerEntity,
-	},
+	[PlayerId]: { CustomerEntity },
 }
 
 -- Action Payloads

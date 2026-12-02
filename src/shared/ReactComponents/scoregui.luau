@@ -6,7 +6,9 @@ local SoundController = require(ReplicatedStorage.Shared.Controllers.SoundContro
 local Types = require(ReplicatedStorage.Shared.Types)
 local e = React.createElement
 local useEffect = React.useEffect
+local useRef = React.useRef
 local useSpring = ReactFlow.useSpring
+local useBindings = ReactFlow.useBindings
 local HStack = require(ReplicatedStorage.Shared.ReactComponents.ui.HStack)
 
 local player = Players.LocalPlayer
@@ -17,6 +19,29 @@ local function Star(props: {
 	scoreNumber: number,
 })
 	local scoreBinding = props.scoreBinding
+	local hasPlayedRef = useRef(false)
+	local initializedRef = useRef(false)
+	local step = 1.2
+
+	useBindings(function(s)
+		local progress = math.clamp((s - (props.scoreNumber - 1) * step) / step, 0, 1)
+		if not initializedRef.current then
+			initializedRef.current = true
+			hasPlayedRef.current = progress > 0
+			return
+		end
+		if progress > 0 then
+			if not hasPlayedRef.current then
+				hasPlayedRef.current = true
+				SoundController.Sound("powerUp7", {
+					PlaybackSpeed = 1 + (props.scoreNumber - 1) * 0.08,
+				})
+			end
+		else
+			hasPlayedRef.current = false
+		end
+	end, { scoreBinding }, { props.scoreNumber })
+
 	-- local size, setSize = useSpring({
 	-- 	start = 0,
 	-- 	target = 0,
@@ -38,7 +63,6 @@ local function Star(props: {
 			return n >= props.scoreNumber * 0.2
 		end),
 		Size = scoreBinding:map(function(s)
-			local step = 1.2
 			local progress = math.clamp((s - (props.scoreNumber - 1) * step) / step, 0, 1)
 			return UDim2.new(0, 0, 0, 0):Lerp(UDim2.new(1.5, 0, 1.5, 0), progress)
 		end),
@@ -61,23 +85,26 @@ return function(props: {
 	local status = props.cup and props.cup.status
 
 	useEffect(function()
-		warn("mounted")
-	end, {})
-	useEffect(function()
 		if not status then
+			setScoreBinding({
+				target = 0,
+				damper = 1,
+				speed = 5,
+			})
 			return
 		end
 		setScoreBinding({
 			target = status * 1.2,
 			--[[ usespring is inconsistent when springing, so overshoot a little]]
 			damper = 1,
-			speed = 5,
+			speed = 3,
 		})
 	end, { status })
 
-	if not status then
+	if not props.cup then
 		return
 	end
+
 	return e(HStack, {
 		VerticalFlex = "Fill",
 		HorizontalFlex = Enum.UIFlexAlignment.SpaceAround,
