@@ -187,6 +187,25 @@ local AppWrapper = function()
 				end,
 				Text = "Hire cashier",
 			}),
+			e(SmallButton, {
+				[React.Event.Activated] = function()
+					-- GlobalState.hireCashier("MockUser", {
+					-- 	id = "son2" .. tostring(math.random()),
+					-- })
+					UIState.selectBuildItem("espresso")
+				end,
+				Text = "Build Coffee",
+			}),
+			e(SmallButton, {
+				[React.Event.Activated] = function()
+					GlobalState.buyItem("MockUser", {
+						itemId = "espresso",
+						totalCost = 0,
+						amount = 50,
+					})
+				end,
+				Text = "add Coffee",
+			}),
 		}),
 	})
 end

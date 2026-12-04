@@ -30,7 +30,7 @@ return function(props)
 	local xs, sm, md, lg, xl = useBreakpoint()
 	local mobile = xs or sm or md
 
-	local mdTextSize, smTextSize = mobile and 16 or 44, mobile and 10 or 12
+	local mdTextSize, smTextSize = mobile and 16 or 44, mobile and 10 or 16
 
 	useEffect(function()
 		local unsub = GlobalState:subscribe(function(state: GlobalState.GlobalState)
@@ -66,7 +66,11 @@ return function(props)
 			t = task.defer(function()
 				while task.wait(1) do
 					setConfig(function(prev)
-						return not prev and CoffeeModule.Config.chocolatesyrup or nil
+						return CoffeeModule.Config.decafmochamacchiato
+					end)
+					task.wait(10)
+					setConfig(function(prev)
+						return nil
 					end)
 				end
 			end)
@@ -174,6 +178,7 @@ return function(props)
 				and e(SmallText, {
 					Size = UDim2.new(1, 0, 1, 0),
 					Text = `<font size="{smTextSize}">{config and `Customer order:` or ""}</font>\n<font size="{mdTextSize}">{config and config.DisplayName or ""}</font>\n<font size="{smTextSize}">{config and `({config.Instruction})` or ""}</font>`,
+					TextWrapped = true,
 					TextXAlignment = Enum.TextXAlignment.Center,
 					TextYAlignment = Enum.TextYAlignment.Center,
 					RichText = true,

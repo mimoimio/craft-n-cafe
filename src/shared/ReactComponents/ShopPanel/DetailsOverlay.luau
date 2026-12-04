@@ -205,6 +205,25 @@ local function DetailsOverlay(props: {
 				SliceCenter = Rect.new(8, 8, 92, 92),
 				ScaleType = Enum.ScaleType.Slice,
 			}, {
+				lock = isLocked and e("ImageLabel", {
+					Image = `rbxassetid://102680752743153`,
+					Size = UDim2.fromScale(0.5, 0.5),
+					Position = UDim2.new(0.5, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					AutomaticSize = Enum.AutomaticSize.None,
+					BackgroundTransparency = 1,
+					ZIndex = 100,
+					SizeConstraint = "RelativeYY",
+				}, {}),
+				e("Frame", {
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 0.4,
+					BackgroundColor3 = Color3.new(0, 0, 0),
+					ZIndex = 9,
+					Visible = isLocked,
+				}, {
+					e("UICorner", { CornerRadius = UDim.new(0, 8) }),
+				}),
 				itemmodelviewport = e(ItemModelViewport, { config = config }),
 			}),
 			Stats = e(SmallText, {

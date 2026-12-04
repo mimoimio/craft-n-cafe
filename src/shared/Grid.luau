@@ -202,6 +202,7 @@ function Grid.isAreaFree(
 	-- NEW: Get the target layer string
 	local layer = Grid.getLayer(itemType)
 
+	-- print("startX, endX ", startX, endX)
 	for hx = startX, endX do
 		for hz = startZ, endZ do
 			-- UPDATED: Prefix the grid key with the layer so they don't intersect

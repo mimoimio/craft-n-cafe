@@ -130,6 +130,29 @@ export type InventoryState = {
 }
 export type PlayerPhase = "mainMenu" | "playing"
 
+-- public stuffs
+export type PublicState = {
+	[PlayerId]: PublicEntity,
+}
+export type PublicEntity = {
+	Cash: number,
+	EXP: number,
+	PerfectCupsServed: number,
+	PlayerCustomersServed: number,
+	DailyPerfectCups: number,
+	DailyPlayerCustomers: number,
+	DiscoveredDrinks: number,
+}
+export type PublicProfilePatch = {
+	Cash: number?,
+	EXP: number?,
+	PerfectCupsServed: number?,
+	PlayerCustomersServed: number?,
+	DailyPerfectCups: number?,
+	DailyPlayerCustomers: number?,
+	DiscoveredDrinks: number?,
+}
+
 -- Stats
 export type StatsEntity = {
 	Cash: number,
@@ -354,6 +377,7 @@ export type CombinedActions = {
 	levelUp: (playerId: PlayerId, payload: { Level: number }) -> (),
 	Add500: (playerId: string) -> (),
 	_addExp: (playerId: string, exp: number, lvl: number) -> (),
+	patchPublic: (playerId: string, payload: PublicProfilePatch) -> (),
 
 	-- Toggles & Settings
 	toggleCafeOpen: (playerId: PlayerId) -> (),

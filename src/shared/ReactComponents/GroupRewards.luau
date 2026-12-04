@@ -1,5 +1,4 @@
 -- SettingsPanel.luau
-local GroupService = game:GetService("GroupService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local React = require(ReplicatedStorage.Packages.React)
 local ReactFlow = require(ReplicatedStorage.Packages.ReactFlow)
@@ -58,40 +57,35 @@ local function GroupRewards(props: {
 		return unsub
 	end, {})
 
-	local function requestGroupReward()
+	local function claimGroupReward()
 		if stats and stats.GroupRewardClaimed then
 			toast.open("Group reward already claimed.", 3)
 			return
 		end
 
 		task.spawn(function()
-			local ok, status = pcall(function()
-				return GroupService:PromptJoinAsync(GroupRewardConfig.GroupId)
+			local ok, isInGroup = pcall(function()
+				return player:IsInGroupAsync(GroupRewardConfig.GroupId)
 			end)
 
 			if not ok then
-				toast.open("Group prompt is unavailable right now.", 3, Color3.fromRGB(255, 90, 90))
+				toast.open("Could not check group membership. Try again.", 3, Color3.fromRGB(255, 90, 90))
 				return
 			end
 
-			if status == Enum.GroupMembershipStatus.Joined or status == Enum.GroupMembershipStatus.AlreadyMember then
-				local claimedOk, claimed = pcall(function()
-					return Remotes.ClaimGroupReward:InvokeServer()
-				end)
+			if not isInGroup then
+				toast.open("Like the game and join the group first, then claim your reward.", 4)
+				return
+			end
 
-				if claimedOk and claimed then
-					toast.open(`Group reward claimed! +{GroupRewardConfig.Cash} cash`, 4, Color3.fromRGB(255, 211, 110))
-				else
-					toast.open(
-						"Could not claim the group reward. Try rejoining the group.",
-						4,
-						Color3.fromRGB(255, 90, 90)
-					)
-				end
-			elseif status == Enum.GroupMembershipStatus.JoinRequestPending then
-				toast.open("Join request pending. Try again after approval.", 4)
+			local claimedOk, claimed = pcall(function()
+				return Remotes.ClaimGroupReward:InvokeServer()
+			end)
+
+			if claimedOk and claimed then
+				toast.open(`Group reward claimed! +{GroupRewardConfig.Cash} cash`, 4, Color3.fromRGB(255, 211, 110))
 			else
-				toast.open("Join the group to claim the reward.", 3)
+				toast.open("Could not claim the group reward. Try again later.", 4, Color3.fromRGB(255, 90, 90))
 			end
 		end)
 	end
@@ -141,6 +135,44 @@ local function GroupRewards(props: {
 			conn:Disconnect()
 		end
 	end, {})
+
+	local function stepRow(order: number, text: string)
+		return e(HStack, {
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			HorizontalAlignment = Enum.HorizontalAlignment.Left,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			HorizontalFlex = Enum.UIFlexAlignment.None,
+			VerticalFlex = Enum.UIFlexAlignment.None,
+			Spacing = UDim.new(0, 10),
+			LayoutOrder = order,
+		}, {
+			e("Frame", {
+				LayoutOrder = 1,
+				Size = UDim2.fromOffset(26, 26),
+				BackgroundColor3 = Color3.fromRGB(255, 211, 110),
+				BackgroundTransparency = 0.15,
+				BorderSizePixel = 0,
+			}, {
+				e("UICorner", { CornerRadius = UDim.new(1, 0) }),
+				e("TextLabel", {
+					Text = tostring(order),
+					Font = Enum.Font.FredokaOne,
+					TextSize = 16,
+					TextColor3 = Color3.fromRGB(80, 55, 20),
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+				}),
+			}),
+			e(SmallText, {
+				LayoutOrder = 2,
+				Text = text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Center,
+			}),
+		})
+	end
+
 	return e(Panel, {
 		Title = "Group Rewards",
 		Open = visible,
@@ -216,10 +248,10 @@ local function GroupRewards(props: {
 					VerticalFlex = Enum.UIFlexAlignment.None,
 					HorizontalFlex = Enum.UIFlexAlignment.None,
 					Size = UDim2.new(0, 0, 0, 0),
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					AutomaticSize = Enum.AutomaticSize.XY,
-					-- Padding = { All = UDim.new(0, 24) },
-					Spacing = UDim.new(0, 24),
+					Spacing = UDim.new(0, 14),
 				}, {
 					e("ImageLabel", {
 						Image = "rbxassetid://92007471074094",
@@ -237,70 +269,70 @@ local function GroupRewards(props: {
 					}, { e("UICorner", { CornerRadius = UDim.new(0, 12) }) }),
 					e(SmallText, {
 						Text = "Mio's Cafe Group",
-						-- or `Join Group (+{GroupRewardConfig.Cash} Cash)`,
 						TextXAlignment = Enum.TextXAlignment.Center,
 						TextYAlignment = Enum.TextYAlignment.Center,
 						LayoutOrder = 2,
 					}),
+					e(VStack, {
+						LayoutOrder = 3,
+						Size = UDim2.new(0, mobile and 240 or 320, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						HorizontalAlignment = Enum.HorizontalAlignment.Left,
+						HorizontalFlex = Enum.UIFlexAlignment.None,
+						VerticalFlex = Enum.UIFlexAlignment.None,
+						Spacing = UDim.new(0, 8),
+					}, {
+						stepRow(1, "Like the game"),
+						stepRow(2, "Join the group"),
+						stepRow(3, "Claim your reward"),
+					}),
+					e(HStack, {
+						LayoutOrder = 4,
+						Size = UDim2.new(0, 0, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.XY,
+						HorizontalFlex = Enum.UIFlexAlignment.None,
+						VerticalFlex = Enum.UIFlexAlignment.None,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Spacing = UDim.new(0, 6),
+						Visible = not (stats and stats.GroupRewardClaimed),
+					}, {
+						e(SmallText, {
+							LayoutOrder = 1,
+							Text = `Reward: +{GroupRewardConfig.Cash}`,
+							TextXAlignment = Enum.TextXAlignment.Center,
+							TextYAlignment = Enum.TextYAlignment.Center,
+						}),
+						e("ImageLabel", {
+							Image = "rbxassetid://15402844695",
+							Size = UDim2.new(0, mobile and 28 or 36, 0, mobile and 28 or 36),
+							BackgroundTransparency = 1,
+							LayoutOrder = 2,
+						}),
+					}),
 					e(SmallButton, {
-						Size = UDim2.new(0, props.mobile and 78 or 110, 0, 34),
+						Size = UDim2.new(0, mobile and 110 or 150, 0, 40),
 						AutomaticSize = Enum.AutomaticSize.None,
-						-- BackgroundColor3 = (not unlocked) and Color3.new(0.4, 0.4, 0.4) or nil,
 						BackgroundTransparency = 1,
-						-- ImageColor3 = not isActive and Color3.new(0.4, 0.4, 0.6) or nil,
-						-- ImageTransparency = (not unlocked) and 0.8 or 0,
 						Image = "rbxassetid://128846321008253",
 						HoverScale = true,
 						ScaleType = Enum.ScaleType.Slice,
 						SliceCenter = Rect.new(50, 50, 54, 57),
-						LayoutOrder = 3,
+						LayoutOrder = 5,
 						Rounded = false,
-						[React.Event.Activated] = requestGroupReward,
+						[React.Event.Activated] = claimGroupReward,
 					}, {
-
 						e(HStack, {
 							VerticalFlex = "Fill",
 							Size = UDim2.new(1, 0, 1, 0),
 							HorizontalFlex = "Fill",
 						}, {
 							e(SmallText, {
-								Text = stats and stats.GroupRewardClaimed and "Group Reward Claimed" or `Join Group`,
-								-- or `Join Group (+{GroupRewardConfig.Cash} Cash)`,
+								Text = stats and stats.GroupRewardClaimed and "Reward Claimed" or "Claim Reward",
 								TextXAlignment = Enum.TextXAlignment.Center,
 								TextYAlignment = Enum.TextYAlignment.Center,
 							}),
 						}),
-					}),
-				}),
-				e(HStack, {
-					VerticalFlex = Enum.UIFlexAlignment.None,
-					HorizontalFlex = Enum.UIFlexAlignment.None,
-					Size = UDim2.new(0, 0, 0, 0),
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					Spacing = UDim.new(0, 1),
-					LayoutOrder = 2,
-					AutomaticSize = Enum.AutomaticSize.XY,
-				}, {
-					e(SmallText, {
-						Text = stats and stats.GroupRewardClaimed and "" or `and get +{GroupRewardConfig.Cash}`,
-						-- or `Join Group (+{GroupRewardConfig.Cash} Cash)`,
-						TextXAlignment = Enum.TextXAlignment.Center,
-						LayoutOrder = 1,
-						TextYAlignment = Enum.TextYAlignment.Center,
-					}),
-					e("ImageLabel", {
-						Image = "rbxassetid://15402844695",
-						Size = UDim2.new(0, mobile and 40 or 60, 0, mobile and 40 or 60),
-						BackgroundTransparency = 1,
-						LayoutOrder = 2,
-					}),
-					e(SmallText, {
-						Text = `!`,
-						-- or `Join Group (+{GroupRewardConfig.Cash} Cash)`,
-						TextXAlignment = Enum.TextXAlignment.Center,
-						LayoutOrder = 3,
-						TextYAlignment = Enum.TextYAlignment.Center,
 					}),
 				}),
 			}),

@@ -235,6 +235,25 @@ local function BuildPanel()
 	useEffect(function()
 		setPos({ target = show and 0 or 1, damper = 1, speed = 10 })
 	end, { show })
+	local unselectAll = React.useCallback(function()
+		-- playPaintSound("glass_004", 0.9)
+		UIState.selectBuildItem(nil)
+	end, {})
+	useEffect(function()
+		local conn
+		if visible then
+			conn = UserInputService.InputBegan:Connect(function(io, gp)
+				if io.KeyCode == Enum.KeyCode.Q then
+					unselectAll()
+				end
+			end)
+		end
+		return function()
+			if conn then
+				conn:Disconnect()
+			end
+		end
+	end, { visible })
 
 	if not playerInventory then
 		print("no playerinventory")
@@ -508,6 +527,7 @@ local function BuildPanel()
 						AutomaticSize = Enum.AutomaticSize.XY,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
 						TextXAlignment = Enum.TextXAlignment.Center,
+						Position = UDim2.fromScale(0, 0.5),
 						TextTransparency = not DELETEMODE and 0.4 or nil,
 						TextStrokeTransparency = not DELETEMODE and 0.4 or nil,
 					}),
@@ -530,12 +550,21 @@ local function BuildPanel()
 					e("UIStroke", { Thickness = 2, Transparency = not PAINTMODE and 0.4 or nil }),
 					e("ImageLabel", {
 						ZIndex = 1,
-						Image = "rbxassetid://18609516625",
+						Image = "rbxassetid://155827479",
 						ScaleType = Enum.ScaleType.Fit,
 						Size = UDim2.fromScale(1, 1),
 						ImageTransparency = not PAINTMODE and 0.4 or nil,
-						BackgroundTransparency = 1,
+						BackgroundTransparency = 01,
 					}),
+
+					-- e("ImageLabel", {
+					-- 	ZIndex = 1,
+					-- 	Image = "rbxassetid://18609516625",
+					-- 	ScaleType = Enum.ScaleType.Fit,
+					-- 	Size = UDim2.fromScale(1, 1),
+					-- 	ImageTransparency = not PAINTMODE and 0.4 or nil,
+					-- 	BackgroundTransparency = 1,
+					-- }),
 					e(SmallText, {
 						TextSize = mobile and 12 or 24,
 						Text = `paint`,
@@ -543,6 +572,7 @@ local function BuildPanel()
 						RichText = true,
 						AutomaticSize = Enum.AutomaticSize.XY,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						Position = UDim2.fromScale(0, 0.5),
 						TextXAlignment = Enum.TextXAlignment.Center,
 						TextTransparency = not PAINTMODE and 0.4 or nil,
 						TextStrokeTransparency = not PAINTMODE and 0.4 or nil,
@@ -556,10 +586,7 @@ local function BuildPanel()
 					BackgroundTransparency = not (DELETEMODE or PAINTMODE) and 0.9 or nil,
 					BackgroundColor3 = Color3.new(0.85, 0.85, 0.85),
 					LayoutOrder = 3,
-					[React.Event.Activated] = function()
-						-- playPaintSound("glass_004", 0.9)
-						UIState.selectBuildItem(nil)
-					end,
+					[React.Event.Activated] = unselectAll,
 					Padding = { All = UDim.new() },
 				}, {
 					e("UIStroke", { Thickness = 2, Transparency = not (DELETEMODE or PAINTMODE) and 0.4 or nil }),
@@ -572,9 +599,11 @@ local function BuildPanel()
 						BackgroundTransparency = 1,
 					}),
 					e(SmallText, {
-						TextSize = mobile and 12 or 24,
-						Text = `cancel`,
+						TextSize = mobile and 12 or 18,
+						Text = `cancel [Q]`,
+						TextWrapped = true,
 						Size = UDim2.fromScale(1, 1),
+						Position = UDim2.fromScale(0, 0.5),
 						RichText = true,
 						AutomaticSize = Enum.AutomaticSize.XY,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -608,6 +637,7 @@ local function BuildPanel()
 						TextSize = mobile and 12 or 24,
 						Text = getActionLabel(Enum.KeyCode.ButtonL2, "rotate"),
 						Size = UDim2.fromScale(1, 1),
+						Position = UDim2.fromScale(0, 0.5),
 						RichText = true,
 						AutomaticSize = Enum.AutomaticSize.XY,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -656,6 +686,7 @@ local function BuildPanel()
 						RichText = true,
 						AutomaticSize = Enum.AutomaticSize.XY,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						Position = UDim2.fromScale(0, 0.5),
 						TextXAlignment = Enum.TextXAlignment.Center,
 					}),
 				}) or nil,

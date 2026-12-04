@@ -19,7 +19,7 @@ local initialState: DiscoveredDrinksState = {}
 -- /// REDUCERS ///
 local actions = {
 	startPlayerSession = function(state: DiscoveredDrinksState, playerId: string, data: PlayerData)
-		local discoveredDrinks = table.clone(data.DiscoveredDrinks or { _Count = 0 })
+		local discoveredDrinks = table.clone(data.DiscoveredDrinks or {})
 		discoveredDrinks._Count = discoveredDrinks._Count or 0
 		return Set(state, playerId, discoveredDrinks)
 	end,

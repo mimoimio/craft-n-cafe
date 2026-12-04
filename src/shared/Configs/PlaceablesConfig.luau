@@ -353,7 +353,7 @@ local placeables = {
 	},
 	{
 		Id = "chocolate_station",
-		DisplayName = "Chocolate Syrup Dispenser",
+		DisplayName = "Chocolate Powder Dispenser",
 		Category = "Station",
 		Price = 300,
 		UnlockLevel = 5,
@@ -409,7 +409,7 @@ local placeables = {
 	},
 	{
 		Id = "matchapowder_station",
-		DisplayName = "Matcha Syrup Dispenser",
+		DisplayName = "Matcha Powder Dispenser",
 		Category = "Station",
 		Price = 1400,
 		UnlockLevel = 8,

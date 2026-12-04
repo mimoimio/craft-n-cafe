@@ -393,7 +393,7 @@ return {
 	},
 	{
 		Id = "decafmochamacchiato",
-		DisplayName = "Decaf Mocha Macchiato",
+		DisplayName = "Decaf Mocha Cappuccino",
 		Ingredients = { "espresso", "milk", "foam", "chocolate", "water" },
 		Price = 45,
 		InitialStock = 16,
@@ -401,7 +401,7 @@ return {
 	},
 	{
 		Id = "icedmochamacchiato",
-		DisplayName = "Iced Mocha Macchiato",
+		DisplayName = "Iced Mocha Cappuccino",
 		Ingredients = { "espresso", "milk", "chocolate", "ice", "foam" },
 		ItemTip = [[A cold, sweet mix of coffee, milk, and chocolate. And yeah. Foams. Again]],
 		Price = 50,
@@ -410,7 +410,7 @@ return {
 	},
 	{
 		Id = "iceddecafmochamacchiato",
-		DisplayName = "Iced Decaf  Mocha Macchiato",
+		DisplayName = "Iced Decaf Mocha Cappuccino",
 		Ingredients = { "espresso", "milk", "chocolate", "ice", "foam", "water" },
 		Price = 50,
 		InitialStock = 18,

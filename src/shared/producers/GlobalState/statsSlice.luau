@@ -53,6 +53,16 @@ local actions = {
 	endPlayerSession = function(state: StatsState, playerId: string, data: PlayerData)
 		return RemoveKey(state, playerId)
 	end,
+	setDDCount = function(state: StatsState, playerId: string, count: number)
+		local playerStats = state[playerId]
+		return Set(
+			state,
+			playerId,
+			Merge(playerStats, {
+				DDCount = count,
+			})
+		)
+	end,
 	Add500 = function(state: StatsState, playerId: string)
 		local playerStats = state[playerId]
 		return Set(

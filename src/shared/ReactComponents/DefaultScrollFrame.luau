@@ -13,13 +13,13 @@ local function DefaultScrollFrame(props)
 		Size = props.Size or UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = props.BackgroundTransparency or 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 20,
+		ScrollBarThickness = props.ScrollBarThickness,
 		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar, -- Only inset for the bar that exists
 		AutomaticCanvasSize = Enum.AutomaticSize.XY,
 		CanvasSize = UDim2.new(1, 0, 1, 0), -- X scale will override inset. Set to 0
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		LayoutOrder = props.LayoutOrder,
-		ClipsDescendants = true,
+		ClipsDescendants = props.ClipsDescendants,
 		ref = function(this: ScrollingFrame)
 			-- this.CanvasPosition = Vector2.new(0.1, 1)
 		end,
@@ -34,7 +34,7 @@ local function DefaultScrollFrame(props)
 			),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
-			ClipsDescendants = true,
+			ClipsDescendants = props.ClipsDescendants,
 		}, {
 
 			Padding = e("UIPadding", {
@@ -49,7 +49,7 @@ local function DefaultScrollFrame(props)
 				AutomaticSize = Enum.AutomaticSize.Y,
 				Spacing = UDim.new(0, 2),
 				VerticalFlex = Enum.UIFlexAlignment.None,
-				ClipsDescendants = true,
+				ClipsDescendants = props.ClipsDescendants,
 				Padding = props.Padding,
 			}, props.children),
 			--[[{

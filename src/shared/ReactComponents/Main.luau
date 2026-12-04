@@ -34,6 +34,7 @@ local BuildPanel = require(script.Parent.BuildPanel)
 local RecipePanel = require(script.Parent.RecipePanel)
 local ShopPanel = require(script.Parent.ShopPanel)
 local Sidebar = require(script.Parent.Sidebar)
+local useBreakpoint = require(script.Parent.Parent.Hooks.useBreakpoint)
 
 local player = game:GetService("Players").LocalPlayer
 local UserInputService = game:GetService("UserInputService")
@@ -57,6 +58,8 @@ local function MainMenu(props)
 		return unsub
 	end, {})
 
+	local xs, sm, md, lg, xl = useBreakpoint()
+	local mobile = xs or sm or md
 	local buttonRef = React.useRef(nil)
 	-- 2. Once the CafeBase is found, snap the camera to it
 	useEffect(function()
@@ -135,32 +138,84 @@ local function MainMenu(props)
 		GuiService.SelectedObject = rbx
 	end, {})
 	return e(VStack, {
-		VerticalFlex = Enum.UIFlexAlignment.None,
-		HorizontalFlex = Enum.UIFlexAlignment.None,
+		VerticalFlex = Enum.UIFlexAlignment.Fill,
+		HorizontalFlex = Enum.UIFlexAlignment.Fill,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 	}, {
-		e(SmallText, {
-			Text = cafeBase and "Build a Cafe" or "Loading Plot...",
-			TextXAlignment = "Center",
-			TextSize = 56,
+		e("ImageLabel", {
+			Image = "rbxassetid://100544086766331",
+			ScaleType = "Fit",
+			Size = UDim2.new(1, 00, mobile and 0.7 or 0.5, 0),
+			LayoutOrder = 1,
+			BackgroundTransparency = 1,
 		}),
+		-- e(SmallText, {
+		-- 	Text = cafeBase and "Build a Cafe" or "Loading Plot...",
+		-- 	TextXAlignment = "Center",
+		-- 	TextSize = 56,
+		-- }),
 
-		e(SmallButton, {
-			BackgroundColor3 = cafeBase and Color3.new(0.2, 0.7, 0.2) or Color3.new(0.4, 0.4, 0.4),
-			[React.Event.Activated] = function()
-				if cafeBase then
-					Remotes.Play:FireServer()
-				end
-			end,
-			OnMount = OnMount,
-			HoverScale = true,
+		e(VStack, {
+			VerticalFlex = Enum.UIFlexAlignment.None,
+			HorizontalAlignment = "Center",
+			HorizontalFlex = Enum.UIFlexAlignment.None,
+			VerticalAlignment = "Center",
+			Size = UDim2.new(1, 00, mobile and 0.3 or 0.5, 0),
+			LayoutOrder = 2,
 		}, {
-			e(SmallText, {
-				Text = cafeBase and "Play" or "Loading...",
-				Size = UDim2.new(1, 0, 1, 0),
-				TextYAlignment = "Center",
-				TextXAlignment = "Center",
+			e(SmallButton, {
+				-- Size = UDim2.new(1, 00, mobile and 0.3 or 0.5, 0),
+				Size = UDim2.new(0, 0, 0, 0),
+				LayoutOrder = 2,
+				Image = "rbxassetid://128846321008253",
+				Rounded = false,
+				ScaleType = Enum.ScaleType.Slice,
+				SliceCenter = Rect.new(50, 50, 54, 57),
+				BackgroundTransparency = 1,
+				-- ImageColor3 = cafeBase and Color3.new(0.2, 0.7, 0.2) or Color3.new(0.4, 0.4, 0.4),
+				[React.Event.Activated] = function()
+					if cafeBase then
+						Remotes.Play:FireServer()
+					end
+				end,
+				OnMount = OnMount,
+				HoverScale = true,
+				Padding = {
+					Right = UDim.new(0, 24),
+					Left = UDim.new(0, 24),
+					Top = UDim.new(0, 8),
+					Bottom = UDim.new(0, 8),
+				},
+			}, {
+				e(HStack, {
+					VerticalFlex = Enum.UIFlexAlignment.None,
+					HorizontalAlignment = "Center",
+					HorizontalFlex = Enum.UIFlexAlignment.None,
+					VerticalAlignment = "Center",
+					Size = UDim2.new(0, 0, 0, 0),
+					LayoutOrder = 2,
+					Spacing = UDim.new(0, 12),
+					AutomaticSize = Enum.AutomaticSize.XY,
+				}, {
+					e("ImageLabel", {
+						Image = "rbxassetid://15403015683",
+						ScaleType = "Fit",
+						Size = UDim2.fromOffset(mobile and 48 or 72, mobile and 48 or 72),
+						LayoutOrder = 1,
+						BackgroundTransparency = 1,
+					}),
+
+					e(SmallText, {
+						-- rbxassetid://
+						Text = cafeBase and "Play" or "Loading...",
+						Size = UDim2.new(0, 0, 0, 0),
+						TextSize = mobile and 24 or 36,
+						TextYAlignment = "Center",
+						LayoutOrder = 2,
+						TextXAlignment = "Center",
+					}),
+				}),
 			}),
 		}),
 	})
@@ -210,6 +265,7 @@ local function PlayPhase(props)
 		admin and e(require(script.Parent.ConsoleApp)),
 		-- admin and e(require(script.Parent.PlaytestLogger), { PlayerId = playerId }),
 		e(BuildPanel),
+		e(require(script.Parent.ProfilePanel)),
 		e(RecipePanel),
 		e(ShopPanel),
 		e(require(script.Parent.StorePanel)),
@@ -328,7 +384,7 @@ local function Main(props)
 	return e(React.Fragment, {}, {
 		CafeBaseLoader = e(CafeBase),
 
-		-- Report = e(require(script.Parent.ReportPanel)), -- needs another something like profile panel.
+		Report = e(require(script.Parent.ReportPanel)), -- needs another something like profile panel.
 
 		MenuPhase = (playerPhase == "mainMenu") and e(MainMenu) or nil,
 

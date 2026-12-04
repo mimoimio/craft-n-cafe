@@ -426,9 +426,9 @@ local function RecipeDetail(props: {
 			}),
 			Texts = e(VStack, {
 				BackgroundImage = "rbxassetid://76169596898587",
-				LayoutOrder = 3,
 				SliceCenter = Rect.new(8, 8, 92, 92),
 				ScaleType = "Slice",
+				LayoutOrder = 3,
 				Size = UDim2.new(0, 0, 1, 0),
 				VerticalFlex = "None",
 				Padding = { All = UDim.new(0, 8) },

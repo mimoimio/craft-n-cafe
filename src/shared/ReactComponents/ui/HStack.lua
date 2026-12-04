@@ -23,6 +23,7 @@ local function HStack(props)
 			PaddingLeft = props.Padding.All or props.Padding.Left or UDim.new(0, 0),
 			PaddingRight = props.Padding.All or props.Padding.Right or UDim.new(0, 0),
 		}) or nil,
+		FlexItem = props.FlexMode and e("UIFlexItem", { FlexMode = props.FlexMode }) or nil,
 	}
 	for k, v in pairs(children) do
 		elements[k] = v

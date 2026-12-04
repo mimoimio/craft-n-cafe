@@ -116,12 +116,22 @@ local function ItemButton(props: {
 			Visible = isLocked or props.maxed,
 		}, {
 			e("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			e(SmallText, {
-				Text = isLocked and "🔒" or "",
-				TextSize = 24,
-				Size = UDim2.fromScale(1, 1),
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				TextYAlignment = Enum.TextYAlignment.Center,
+			-- e(SmallText, {
+			-- 	Text = isLocked and "🔒" or "",
+			-- 	TextSize = 24,
+			-- 	Size = UDim2.fromScale(1, 1),
+			-- 	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			-- 	TextYAlignment = Enum.TextYAlignment.Center,
+			-- }),
+
+			lock = isLocked and e("ImageLabel", {
+				Image = `rbxassetid://102680752743153`,
+				Size = UDim2.fromScale(0.5, 0.5),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				AutomaticSize = Enum.AutomaticSize.None,
+				LayoutOrder = 1,
 			}),
 		}) or nil,
 

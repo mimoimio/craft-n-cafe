@@ -140,7 +140,7 @@ local MailboxPrompt = function(props: { Base: CafeTypes.CafeBase })
 					UIState.toggle("settings")
 				else
 					UIState.setReportTargetId(ownerId)
-					UIState.toggle("reportMenu")
+					UIState.toggle("profile")
 				end
 			end,
 		}, {

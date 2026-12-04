@@ -122,6 +122,7 @@ local function StoreCard(props: {
 			SizeConstraint = Enum.SizeConstraint.RelativeYY,
 			BackgroundTransparency = 1,
 			ScaleType = Enum.ScaleType.Fit,
+
 			LayoutOrder = 1,
 		}) or nil,
 		Content = e(VStack, {
@@ -131,6 +132,7 @@ local function StoreCard(props: {
 			HorizontalAlignment = Enum.HorizontalAlignment.Left,
 			HorizontalFlex = "None",
 			VerticalFlex = "None",
+			-- BackgroundTransparency = 0,
 			Spacing = UDim.new(0, 6),
 			Padding = { All = UDim.new(0, 12) },
 			LayoutOrder = 2,
@@ -303,6 +305,9 @@ local function StorePanel(props: { Embedded: boolean? }?)
 	local swatchCells = {}
 	for index, swatch in ipairs(PaintConfig.SwatchList) do
 		local locked = swatch.Premium and not premiumPaintOwned
+		if not swatch.Premium then
+			continue
+		end
 		swatchCells[swatch.Name] = e("Frame", {
 			Size = UDim2.fromOffset(mobile and 24 or 30, mobile and 24 or 30),
 			BackgroundColor3 = swatch.Color,
@@ -314,7 +319,7 @@ local function StorePanel(props: { Embedded: boolean? }?)
 				Text = "•",
 				TextSize = 10,
 				Size = UDim2.fromScale(1, 1),
-				AutomaticSize = Enum.AutomaticSize.None,
+				-- AutomaticSize = Enum.AutomaticSize.None,
 				TextXAlignment = Enum.TextXAlignment.Center,
 				TextYAlignment = Enum.TextYAlignment.Center,
 				TextColor3 = Color3.new(1, 1, 1),
@@ -338,13 +343,18 @@ local function StorePanel(props: { Embedded: boolean? }?)
 				promptPass(premiumPaint.PassId)
 			end,
 		}, {
-			Swatches = e(Grid, {
-				Size = UDim2.new(1, 0, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				CellSize = UDim2.fromOffset(mobile and 24 or 30, mobile and 24 or 30),
-				CellPadding = UDim2.fromOffset(6, 6),
-				FillDirectionMaxCells = mobile and 8 or 10,
+			Swatches = e(HStack, {
+				Size = UDim2.new(0, 0320, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.XY,
+				-- CellSize = UDim2.fromOffset(mobile and 24 or 30, mobile and 24 or 30),
+				-- CellPadding = UDim2.fromOffset(6, 6),
+				Spacing = UDim.new(0, 6),
+				-- BackgroundTransparency = 0,
+				VerticalFlex = "None",
+				HorizontalFlex = "None",
+				-- FillDirectionMaxCells = mobile and 8 or 10,
 				LayoutOrder = 5,
+				Wraps = true,
 			}, swatchCells),
 		}),
 	}

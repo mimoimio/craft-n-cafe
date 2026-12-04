@@ -173,37 +173,43 @@ local function SettingsPanel(props: {
 			BackgroundTransparency = 1,
 			Padding = { All = UDim.new(0, 8) },
 		}, {
-			Grid = e(VStack, {
+			e(VStack, {
 				Spacing = UDim.new(0, 12),
 				Size = UDim2.new(1, 0, 1, 0),
 				AutomaticSize = Enum.AutomaticSize.XY,
 				VerticalFlex = Enum.UIFlexAlignment.None,
 			}, {
-				cafetoggle = e(SmallButton, {
-					Size = UDim2.new(0, props.mobile and 78 or 110, 0, 34),
-					AutomaticSize = Enum.AutomaticSize.None,
-					-- BackgroundColor3 = (not unlocked) and Color3.new(0.4, 0.4, 0.4) or nil,
-					BackgroundTransparency = 1,
-					-- ImageColor3 = not isActive and Color3.new(0.4, 0.4, 0.6) or nil,
-					-- ImageTransparency = (not unlocked) and 0.8 or 0,
-					Image = "rbxassetid://128846321008253",
-					HoverScale = true,
-					ScaleType = Enum.ScaleType.Slice,
-					SliceCenter = Rect.new(50, 50, 54, 57),
-					Rounded = false,
-					LayoutOrder = 1,
-					[React.Event.Activated] = function()
-						Remotes.ToggleCafeOpen:FireServer()
-					end,
+				e(HStack, {
+					Size = UDim2.new(1, 0, 0, 0),
+					VerticalFlex = "None",
+					AutomaticSize = Enum.AutomaticSize.XY,
+					HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween,
 				}, {
 					e(SmallText, {
-						Text = stats
-								and stats.CafeOpen
-								and `Your Cafe is Open!\n<font size="12">Click to close cafe</font>`
-							or `Your Cafe is Closed!\n<font size="12">Click to open cafe</font>`,
-						RichText = true,
-						MinTextSize = 14,
+						Text = stats and stats.CafeOpen and "Cafe is Open" or "Cafe is Closed",
+						LayoutOrder = 1,
 					}),
+					e(SmallButton, {
+						LayoutOrder = 2,
+						Size = UDim2.fromOffset(163 / (mobile and 3 or 2), 73 / (mobile and 3 or 2)),
+
+						AutomaticSize = Enum.AutomaticSize.None,
+						-- BackgroundColor3 = (not unlocked) and Color3.new(0.4, 0.4, 0.4) or nil,
+						BackgroundTransparency = 1,
+						-- ImageColor3 = not isActive and Color3.new(0.4, 0.4, 0.6) or nil,
+						-- ImageTransparency = (not unlocked) and 0.8 or 0,
+						Image = stats and stats.CafeOpen and "rbxassetid://125434747033518"
+							or "rbxassetid://123168862164770",
+						HoverScale = true,
+						-- AutoButtonColor = true,
+						ScaleType = Enum.ScaleType.Stretch,
+						-- ScaleType = Enum.ScaleType.Slice,
+						-- SliceCenter = Rect.new(50, 50, 54, 57),
+						Rounded = false,
+						[React.Event.Activated] = function()
+							Remotes.ToggleCafeOpen:FireServer()
+						end,
+					}, {}),
 				}),
 
 				-- Music Slider
