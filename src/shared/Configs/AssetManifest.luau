@@ -57,7 +57,6 @@ AssetManifest.Images = {
 	"rbxassetid://128846321008253", -- Coin/cash icon (ShopPanel, StorePanel, GroupRewards, SettingsPanel, RanksPanel, StationPrompts, CafeBase)
 	"rbxassetid://15402964203", -- EXP overlay icon
 	"rbxassetid://15403009775", -- Sidebar icon
-	"rbxassetid://71458718634620", -- Score GUI icon
 	"rbxassetid://75739845148535", -- CustomerPrompts / StorePanel icon
 	"rbxassetid://76169596898587", -- Panel background (BuildPanel, ShopPanel, RecipePanel, StorePanel, Sidebar, WorkerManagementCard)
 	"rbxassetid://77002938843500", -- Item button (unselected) (BuildPanel, ShopPanel, RecipePanel)
@@ -74,7 +73,6 @@ AssetManifest.Images = {
 	"rbxassetid://95813773299412", -- Sidebar icon
 	"rbxassetid://98971826989596", -- PaintDock icon
 	"rbxassetid://99700456312840", -- Panel background (ShopPanel, GroupRewards, SettingsPanel, RanksPanel, RecipePanel)
-	"rbxassetid://71458718634620", -- star in scoregui
 	"rbxassetid://125434747033518", -- toggle
 	"rbxassetid://123168862164770", -- toggle
 }

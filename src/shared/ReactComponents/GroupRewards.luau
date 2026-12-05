@@ -174,7 +174,7 @@ local function GroupRewards(props: {
 	end
 
 	return e(Panel, {
-		Title = "Group Rewards",
+		Title = "Free Rewards!",
 		Open = visible,
 		Size = mobile and UDim2.fromScale(0.96, 0.92) or UDim2.fromScale(0.9, 0.88),
 		Spacing = UDim.new(0, 8),
@@ -195,19 +195,30 @@ local function GroupRewards(props: {
 		OnClose = function()
 			UIState.toggle("none")
 		end,
-		MaxSize = Vector2.new(mobile and 320 or 600, 600),
+		MaxSize = Vector2.new(mobile and 600 or 720, 600),
 		HorizontalFlex = Enum.UIFlexAlignment.None,
 		VerticalFlex = Enum.UIFlexAlignment.None,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 	}, {
-		e("Frame", {
-			AutomaticSize = Enum.AutomaticSize.XY,
-			BackgroundTransparency = 1,
+		e(HStack, {
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			HorizontalFlex = Enum.UIFlexAlignment.Fill,
+			VerticalFlex = "Fill",
+			ClipsDescendants = false,
+			Spacing = UDim.new(0, 8),
+			BackgroundImage = "rbxassetid://76169596898587",
+			SliceCenter = Rect.new(8, 8, 92, 92),
+			ScaleType = "Slice",
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			VerticalAlignment = Enum.VerticalAlignment.Top,
+			Padding = { All = UDim.new(0, 8) },
 		}, {
 			e("Frame", {
-				BackgroundTransparency = 1,
+				-- BackgroundTransparency = 1,
 				Position = UDim2.new(0.5, 0, 0.5, 0),
+				BackgroundTransparency = 1,
 				AnchorPoint = Vector2.new(0.5, 0.5),
 			}, {
 				e("ImageLabel", {
@@ -234,6 +245,20 @@ local function GroupRewards(props: {
 						return n / 3 % 360
 					end),
 				}),
+				e("ImageLabel", {
+					Image = "rbxassetid://92007471074094",
+					Size = UDim2.new(
+						mobile and 0.5 or 0,
+						mobile and 20 or 300,
+						mobile and 0.5 or 0,
+						mobile and 20 or 300
+					),
+					SizeConstraint = Enum.SizeConstraint.RelativeXX,
+					BackgroundTransparency = 1,
+					LayoutOrder = 1,
+					Position = UDim2.new(0.5, 0, 0.5, 0),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+				}, { e("UICorner", { CornerRadius = UDim.new(0, 12) }) }),
 			}),
 			e(VStack, {
 				ZIndex = 2,
@@ -253,20 +278,7 @@ local function GroupRewards(props: {
 					AutomaticSize = Enum.AutomaticSize.XY,
 					Spacing = UDim.new(0, 14),
 				}, {
-					e("ImageLabel", {
-						Image = "rbxassetid://92007471074094",
-						Size = UDim2.new(
-							mobile and 0.5 or 0,
-							mobile and 20 or 300,
-							mobile and 0.5 or 0,
-							mobile and 20 or 300
-						),
-						SizeConstraint = Enum.SizeConstraint.RelativeXX,
-						BackgroundTransparency = 1,
-						LayoutOrder = 1,
-						Position = UDim2.new(0.5, 0, 0.5, 0),
-						AnchorPoint = Vector2.new(0.5, 0.5),
-					}, { e("UICorner", { CornerRadius = UDim.new(0, 12) }) }),
+
 					e(SmallText, {
 						Text = "Mio's Cafe Group",
 						TextXAlignment = Enum.TextXAlignment.Center,

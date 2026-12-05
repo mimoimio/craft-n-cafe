@@ -53,11 +53,10 @@ local function StoryApp(props: {})
 		end
 	end, { textBox })
 	return e(React.Fragment, nil, {
-		ProfilePanel = e(
-			require(ReplicatedStorage.Shared.ReactComponents.RedDot).RedDotProvider,
-			nil,
-			{ e(require(ReplicatedStorage.Shared.ReactComponents.ProfilePanel)) }
-		),
+		ProfilePanel = e(require(ReplicatedStorage.Shared.ReactComponents.RedDot).RedDotProvider, nil, {
+			e(require(ReplicatedStorage.Shared.ReactComponents.ProfilePanel)),
+			e(require(ReplicatedStorage.Shared.ReactComponents.ReportPanel)),
+		}),
 		GroupRewards = e(
 			require(ReplicatedStorage.Shared.ReactComponents.RedDot).RedDotProvider,
 			nil,

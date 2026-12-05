@@ -201,8 +201,22 @@ local function RegisterTutorial()
 			stepText = "Great! Now place your new register. Open the Build Menu."
 			circleTarget2D = targets["BuildButton"]
 		elseif uiStates.buildItemId ~= "Cashier2" then
-			stepText = "Select Register #2 from your inventory."
-			circleTarget2D = targets["BuildItem_Cashier2"]
+			local itemTarget = targets["BuildItem_Cashier2"]
+			local subTabTarget = targets["BuildSubTab_Cashier"]
+			local itemVisible = itemTarget ~= nil and itemTarget.Parent ~= nil and itemTarget.Visible
+
+			if not itemVisible then
+				if subTabTarget then
+					stepText = "Open the Registers tab in your inventory."
+					circleTarget2D = subTabTarget
+				else
+					stepText = "Select Register #2 from your inventory."
+					circleTarget2D = nil
+				end
+			else
+				stepText = "Select Register #2 from your inventory."
+				circleTarget2D = itemTarget
+			end
 		else
 			local placeText = currentInputDevice == "Gamepad" and "R2"
 				or currentInputDevice == "Touch" and "the Place Button"

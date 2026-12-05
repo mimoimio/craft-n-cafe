@@ -130,10 +130,37 @@ local function findYou(entries, playerId: string, fallbackValue: number)
 	}
 end
 
+local function writePending(pending, defer: boolean?)
+	if #pending == 0 then
+		return
+	end
+
+	local function write()
+		for _, entry in ipairs(pending) do
+			local store = getStore(entry.board, entry.dayKey)
+			if not store then
+				continue
+			end
+
+			local ok, err = pcall(function()
+				store:SetAsync(entry.playerId, entry.value)
+			end)
+
+			if not ok then
+				warnOnce(`sync:{entry.boardId}`, `failed to sync {entry.boardId} for {entry.playerId}: {err}`)
+			end
+		end
+	end
+
+	if defer then
+		task.spawn(write)
+	else
+		write()
+	end
+end
+
 -- Captures the daily values synchronously (so a subsequent stat reset can't race
 -- the write), then writes them to the store belonging to `dayKey`.
--- `defer` runs the DataStore writes on a new thread so hot paths (serving a
--- customer, joining) aren't blocked by a yield.
 function LeaderboardService.SyncStatsForDay(playerId: string, stats, dayKey: string?, defer: boolean?)
 	if not stats or not dayKey or dayKey == "" then
 		return
@@ -150,35 +177,59 @@ function LeaderboardService.SyncStatsForDay(playerId: string, stats, dayKey: str
 			continue
 		end
 
-		table.insert(pending, { boardId = boardId, board = board, value = value })
+		table.insert(pending, {
+			boardId = boardId,
+			board = board,
+			playerId = playerId,
+			value = value,
+			dayKey = dayKey,
+		})
 	end
 
-	if #pending == 0 then
+	writePending(pending, defer)
+end
+
+-- Writes the player's all-time value to every non-daily board with a StatKey.
+function LeaderboardService.SyncAllTimeBoards(playerId: string, stats, defer: boolean?)
+	if not stats then
 		return
 	end
 
-	local function write()
-		for _, entry in ipairs(pending) do
-			local store = getStore(entry.board, dayKey)
-			if not store then
-				continue
-			end
-
-			local ok, err = pcall(function()
-				store:SetAsync(playerId, entry.value)
-			end)
-
-			if not ok then
-				warnOnce(`sync:{entry.boardId}`, `failed to sync {entry.boardId} for {playerId}: {err}`)
-			end
+	local pending = {}
+	for boardId, board in pairs(LeaderboardConfig.Boards) do
+		if board.Daily or not board.StatKey then
+			continue
 		end
+
+		local value = math.floor(stats[board.StatKey] or 0)
+		if value <= 0 then
+			continue
+		end
+
+		table.insert(pending, {
+			boardId = boardId,
+			board = board,
+			playerId = playerId,
+			value = value,
+		})
 	end
 
-	if defer then
-		task.spawn(write)
-	else
-		write()
+	writePending(pending, defer)
+end
+
+-- Syncs both the player's daily values and their all-time values.
+function LeaderboardService.SyncPlayerBoards(playerId: string, stats, defer: boolean?)
+	if not stats then
+		return
 	end
+
+	local dayKey = stats.DailyKey
+	if not dayKey or dayKey == "" then
+		dayKey = LeaderboardConfig.GetDayKey()
+	end
+
+	LeaderboardService.SyncStatsForDay(playerId, stats, dayKey, defer)
+	LeaderboardService.SyncAllTimeBoards(playerId, stats, defer)
 end
 
 function LeaderboardService.SyncDailyPlayer(player: Player)
@@ -188,15 +239,7 @@ function LeaderboardService.SyncDailyPlayer(player: Player)
 		return
 	end
 
-	-- Always write to the store matching the stats' own day. After UTC midnight
-	-- a still-online player keeps DailyKey = yesterday until their counters roll,
-	-- so this keeps flushing their final values into yesterday's store.
-	local dayKey = stats.DailyKey
-	if not dayKey or dayKey == "" then
-		dayKey = LeaderboardConfig.GetDayKey()
-	end
-
-	LeaderboardService.SyncStatsForDay(playerId, stats, dayKey, false)
+	LeaderboardService.SyncPlayerBoards(playerId, stats, false)
 end
 
 local function fetchEntries(boardId: string, board): (boolean, { any }?)

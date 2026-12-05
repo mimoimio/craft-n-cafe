@@ -71,13 +71,11 @@ local function ItemButton(props: {
 	end, { worldModel, currentCamera, modelClone })
 
 	return e(SmallButton, {
-		-- Size = UDim2.new(0, mobile and 60 or 80, 0, mobile and 60 or 80),
-		Size = UDim2.fromOffset(80, 80),
+		Size = UDim2.new(0, mobile and 60 or 80, 0, mobile and 60 or 80),
 		AutomaticSize = Enum.AutomaticSize.None,
 		[React.Event.Activated] = function()
 			UIState.selectBuildItem(itemId)
 		end,
-		-- BackgroundColor3 = isSelected and Color3.new(0, 1, 0) or nil,
 		BackgroundTransparency = 1,
 		Padding = { All = UDim.new() },
 		Visible = props.Visible,
@@ -89,7 +87,6 @@ local function ItemButton(props: {
 			Size = UDim2.new(1, 0, 1, 0),
 			AnchorPoint = Vector2.one * 0.5,
 			Position = UDim2.new(0.5, 0, 0.5, 0),
-			-- ImageColor3 = isSelected and Color3.new(0, 1, 0) or nil,
 			SliceCenter = Rect.new(50, 50, 137 - 50, 148 - 50),
 			Image = isSelected and "rbxassetid://92291108480114" or "rbxassetid://77002938843500",
 		}, { e("UIScale", { Scale = isSelected and 1.1 or 1 }) }),

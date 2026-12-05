@@ -297,7 +297,7 @@ local function renderBoard(state)
 		state.credits.Enabled = data.Available
 	end
 	if state.timerLabel then
-		state.timerLabel.Text = formatResetTimer()
+		state.timerLabel.Text = if board.Daily then formatResetTimer() else "All-time rankings"
 	end
 
 	updateBackside(state, hasData)

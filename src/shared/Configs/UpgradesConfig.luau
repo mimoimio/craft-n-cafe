@@ -80,6 +80,7 @@ for _, ingConfig in ipairs(CoffeeModule.IngredientConfigs or {}) do
 			local totalBonus = level * bonusPerLevel
 			-- return `+${totalBonus} value per {ingConfig.DisplayName} used (Base: ${basePrice})`
 			-- return `{ingConfig.DisplayName} lvl {level}\nbase: {basePrice} bonus per lvl: {bonusPerLevel}`
+			return `{ingConfig.DisplayName} lvl {level}`
 		end,
 		GetCost = function(nextLevel: number)
 			return math.floor((basePrice * 100) * (3 ^ (nextLevel - 1)))

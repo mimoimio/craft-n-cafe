@@ -217,13 +217,29 @@ local MailboxPrompts = function()
 		end
 	end, {})
 
+	local TutorialCompleted, setTutorialCompleted = useState(nil)
+	useEffect(function() -- probably theres a better way
+		local unsub = GlobalState:subscribe(function(state)
+			return state.Stats and state.Stats[playerId]
+		end, function(stats)
+			if stats and stats.TutorialCompleted then
+				setTutorialCompleted(stats.TutorialCompleted)
+			end
+		end)
+		local state = GlobalState:getState()
+		setTutorialCompleted(
+			state and state.Stats and state.Stats[playerId] and state.Stats[playerId].TutorialCompleted
+		)
+		return unsub
+	end, {})
+
 	if #bases == 0 then
 		return nil
 	end
 
 	local children = {}
 	for _, base in bases do
-		table.insert(children, e(MailboxPrompt, { Base = base }))
+		table.insert(children, TutorialCompleted and e(MailboxPrompt, { Base = base }))
 	end
 
 	return e(React.Fragment, {}, children)

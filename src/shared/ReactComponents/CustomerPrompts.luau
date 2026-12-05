@@ -159,7 +159,7 @@ local function CustomerPromptNode(props: {
 				}, props.Model) or nil,
 				BillboardArrow = props.Model and e("BillboardGui", {
 					Adornee = props.Model and props.Model.Parent and props.Model or nil,
-					Enabled = isServing or (visible and shown),
+					Enabled = (visible and shown),
 					-- ref = warn,
 					-- Size = UDim2.fromOffset(200, 100),
 					Size = UDim2.fromScale(2, 1),

@@ -9,6 +9,7 @@ local UIState = require(ReplicatedStorage.Shared.producers.UIState)
 
 local ViewportController = require(ReplicatedStorage.Shared.Controllers.ViewportController)
 local PlacementController = require(ReplicatedStorage.Shared.Controllers.PlacementController)
+local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
 local StoryApp = function()
 	return e(require(ReplicatedStorage.Shared.ReactComponents.BuildPanel))
 end
@@ -27,9 +28,9 @@ local function story(frame: Frame)
 
 	-- 1. Initialize Mock State for UI Labs / Storybook
 	local inventory = {}
-	-- for _, config in ipairs(PlaceablesModule.Array) do
-	-- 	inventory[config.Id] = math.min(32, config.MaxAllowed)
-	-- end
+	for _, config in ipairs(PlaceablesModule.Array) do
+		inventory[config.Id] = math.min(32, config.MaxAllowed)
+	end
 
 	GlobalState.startPlayerSession(mockUserId, {
 		Plot = getPlot(),

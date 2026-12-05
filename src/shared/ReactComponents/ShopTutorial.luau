@@ -187,8 +187,22 @@ local function ShopTutorial()
 			stepText = "Awesome! Now let's place it. Open the Build Menu."
 			circleTarget2D = targets["BuildButton"]
 		elseif uiStates.buildItemId ~= "ice_station" then
-			stepText = "Select the Ice Station from your inventory."
-			circleTarget2D = targets["BuildItem_ice_station"]
+			local itemTarget = targets["BuildItem_ice_station"]
+			local subTabTarget = targets["BuildSubTab_Station"]
+			local itemVisible = itemTarget ~= nil and itemTarget.Parent ~= nil and itemTarget.Visible
+
+			if not itemVisible then
+				if subTabTarget then
+					stepText = "Open the Stations tab in your inventory."
+					circleTarget2D = subTabTarget
+				else
+					stepText = "Select the Ice Station from your inventory."
+					circleTarget2D = nil
+				end
+			else
+				stepText = "Select the Ice Station from your inventory."
+				circleTarget2D = itemTarget
+			end
 		else
 			local placeText = currentInputDevice == "Gamepad" and "R2"
 				or currentInputDevice == "Touch" and "the Place Button"

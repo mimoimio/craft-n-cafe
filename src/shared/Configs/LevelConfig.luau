@@ -19,9 +19,13 @@ function LevelConfig.GetExpOnLevel(lvl: number): number
 		return 0
 	end
 	-- local exp = (1.6 ^ lvl) * 2 // 1 * lvl + 2
-	local exp = lvl ^ 2 * 10
 	-- local exp = (2.5 ^ lvl) * 2 // 1 + 4 * 3 * lvl
-	return exp
+	if lvl <= 3 then
+		return lvl ^ 1.55 * 10 // 1
+	elseif lvl <= 5 then
+		return lvl ^ 1.9 * 10 // 1
+	end
+	return lvl ^ 2.1 * 10 // 1
 end
 function LevelConfig.GetLevel(exp: number): number
 	if type(exp) ~= "number" then

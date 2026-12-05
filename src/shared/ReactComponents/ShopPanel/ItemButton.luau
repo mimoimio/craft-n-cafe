@@ -125,7 +125,7 @@ local function ItemButton(props: {
 			-- }),
 
 			lock = isLocked and e("ImageLabel", {
-				Image = `rbxassetid://102680752743153`,
+				Image = `rbxassetid://17368080973`,
 				Size = UDim2.fromScale(0.5, 0.5),
 				Position = UDim2.new(0.5, 0, 0.5, 0),
 				AnchorPoint = Vector2.new(0.5, 0.5),

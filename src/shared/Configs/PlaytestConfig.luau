@@ -8,7 +8,7 @@ return {
 	UseMockProfileStore = false,
 
 	-- While in Studio, ignore real gamepass ownership and use OwnedPasses below.
-	UseGamePassOverrideInStudio = false,
+	UseGamePassOverrideInStudio = true,
 	-- Force no-pass for published admin playtests without affecting real players.
 	AlwaysNoPassUserIds = {
 		[5470482596] = true,

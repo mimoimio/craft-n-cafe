@@ -69,7 +69,7 @@ local function Star(props: {
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://71458718634620",
+		Image = "rbxassetid://17302871165",
 		-- Image = "rbxassetid://72922560207847",
 	})
 end

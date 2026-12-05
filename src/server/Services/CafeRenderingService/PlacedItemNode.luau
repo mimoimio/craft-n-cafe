@@ -88,7 +88,7 @@ local function PlacedItemNode(props: {
 			prompt.Name = "TriggerPrompt"
 
 			prompt.ActionText = stationName == "cup" and "Get a cup"
-				or stationName == "trash" and "Trash current cup"
+				or stationName == "trash" and "Trash cup"
 				or config and `Add {config.DisplayName}`
 				or "???"
 

@@ -32,7 +32,7 @@ local createSelector = Reflex.createSelector
 local useEffect = React.useEffect
 local useBreakpoint = require(script.Parent.Parent.Hooks.useBreakpoint)
 local useInputDevice = require(ReplicatedStorage.Shared.Hooks.useInputDevice)
-local CategoryRow = require(script.CategoryRow)
+local ItemSubTabs = require(script.ItemSubTabs)
 local PaintDock = require(script.PaintDock)
 local ItemButton = require(script.ItemButton)
 
@@ -221,7 +221,7 @@ local function BuildPanel()
 
 	local pos, setPos = useSpring({ start = 0, target = 0, damper = 1, speed = 10 })
 	local itemSelected = selectedItem and true or false
-	local category, setCategory = useState(nil)
+	local subTab, setSubTab = useState("All")
 
 	useEffect(function()
 		if itemSelected then
@@ -274,7 +274,7 @@ local function BuildPanel()
 					config = config,
 					count = count,
 					mobile = mobile,
-					Visible = (category == nil) or category == config.Category,
+					Visible = (subTab == "All") or subTab == config.Category,
 					OnMount = if itemId == "ice_station" or itemId == "Cashier2"
 						then function(rbx)
 							UIState.setTutorialTarget("BuildItem_" .. itemId, rbx)
@@ -400,14 +400,15 @@ local function BuildPanel()
 			}, {
 				Header = e(SmallText, { Text = "Inventory", Size = UDim2.new(1, 0, 0, 30), LayoutOrder = 1 }),
 
-				Categories = e(CategoryRow, {
+				Categories = e(ItemSubTabs.Component, {
 					mobile = mobile,
-					setCategory = setCategory,
+					subTab = subTab,
+					onSelectSubTab = setSubTab,
 				}),
 
 				ScrollingFrame = e("ScrollingFrame", {
 					Selectable = false,
-					Size = UDim2.new(1, 0, 1, selectedItem and -130 or -40),
+					Size = UDim2.new(1, 0, 1, -(30 + ItemSubTabs.GetHeight(mobile) + (selectedItem and 90 or 0))),
 					AutomaticCanvasSize = Enum.AutomaticSize.Y,
 					CanvasSize = UDim2.new(1, 0, 0, 0),
 					BackgroundTransparency = 1,
@@ -419,8 +420,8 @@ local function BuildPanel()
 						AutomaticSize = Enum.AutomaticSize.XY,
 						Wraps = true,
 						Spacing = UDim.new(0, 8),
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-						HorizontalAlignment = Enum.HorizontalAlignment.Left,
+						VerticalAlignment = Enum.VerticalAlignment.Top,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
 					}, {
 						Items = e(React.Fragment, nil, itemButtons),
 					}),

@@ -15,7 +15,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local PlaceablesModule = require(ReplicatedStorage.Shared.PlaceablesModule)
 local LeaderboardService = require(script.Parent.LeaderboardService)
 
-local CUSTOMER_COOLDOWN = 12
+local CUSTOMER_COOLDOWN = 5
 
 local SPAWN_INTERVAL = 1
 local MAX_WAITING_TIME = PatienceUtil.MAX_WAITING_TIME
@@ -384,7 +384,7 @@ function CustomersService.initialize()
 		end, function(playersCustomers: { Types.CustomerEntity }, playerId: string)
 			-- warn("> observing", playerId, `'s customers`, playersCustomers)
 			local unsubPlayersCustomers = GlobalState:observe(function(state: GlobalState.GlobalState)
-				return state.Customers[playerId]
+				return state.Customers[playerId] or {}
 			end, function(customer: Types.CustomerEntity, index: number)
 				return customer.id
 			end, function(customer: Types.CustomerEntity, index: number)
@@ -431,7 +431,7 @@ function CustomersService.initialize()
 				local plot = state.Plot[playerId]
 
 				if not (plot and plot.placedItems and plot.spatialItems) then
-					return nil
+					return {}
 				end
 
 				return Sift.Dictionary.filter(
